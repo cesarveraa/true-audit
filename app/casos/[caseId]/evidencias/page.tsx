@@ -7,6 +7,8 @@ import type { ArchivoEvidencia, Evidencia, TipoEvidencia } from '@/lib/types';
 import { useCaseData } from '@/components/data/CaseDataProvider';
 import CriterioBadge from '@/components/data/CriterioBadge';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { descargarArchivo, mensajeDe, pedir } from '@/lib/cliente/api';
+import { MAX_ARCHIVO_MB } from '@/lib/cliente/modo';
 
 const tipoLabels: Record<TipoEvidencia, string> = {
   documento: 'Documento',
@@ -70,7 +72,7 @@ function draftFromEvidence(evidencia: Evidencia): EvidenceDraft {
     criterios: evidencia.criterios ?? [], hallazgos: evidencia.hallazgos ?? [],
     nombreArchivo: evidencia.nombreArchivo ?? '', archivoAdjunto: evidencia.archivoAdjunto,
     confidencialidad: evidencia.confidencialidad ?? 'interna',
-    ubicacionReferencia: evidencia.ubicacionReferencia ?? evidencia.archivoAdjunto?.referencia ?? '',
+    ubicacionReferencia: evidencia.ubicacionReferencia ?? '',
     hashDocumento: evidencia.hashDocumento ?? evidencia.archivoAdjunto?.hash ?? '', enTablero: evidencia.enTablero ?? false,
   };
 }
@@ -83,7 +85,7 @@ function formatBytes(bytes: number) {
 
 export default function EvidenciasPage() {
   const { caso, upsertEvidencia, discardEvidencia } = useCaseData();
-  const { canEditAuditWork, isReadOnlyDemo } = useAuth();
+  const { canEditAuditWork, soloLectura } = useAuth();
   const [selectedTipo, setSelectedTipo] = useState<TipoEvidencia | null>(null);
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('todos');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -118,7 +120,7 @@ export default function EvidenciasPage() {
       criterios: draft.criterios, hallazgos: draft.hallazgos, nombreArchivo: draft.nombreArchivo.trim() || undefined,
       confidencialidad: draft.confidencialidad, ubicacionReferencia: draft.ubicacionReferencia.trim() || undefined,
       hashDocumento: draft.hashDocumento.trim() || undefined,
-      archivoAdjunto: draft.archivoAdjunto ? { ...draft.archivoAdjunto, hash: draft.hashDocumento.trim() || undefined, referencia: draft.ubicacionReferencia.trim() || undefined } : undefined,
+      archivoAdjunto: draft.archivoAdjunto ? { ...draft.archivoAdjunto } : undefined,
       enTablero: draft.enTablero,
     }, { addToBoard: draft.enTablero });
     setSelectedId(saved.id);
@@ -140,44 +142,41 @@ export default function EvidenciasPage() {
       {/* Header */}
       <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-ink" style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}>
+          <h1 className="font-display text-2xl font-bold text-ink">
             Archivo documental
           </h1>
           <p className="mt-1 text-sm text-ink-soft">
-            {evidenciasActivas.length} evidencias activas · {caso.evidencias.filter(e => e.descartada).length} descartadas
+            {evidenciasActivas.length} evidencias activas, {caso.evidencias.filter(e => e.descartada).length} descartadas
           </p>
         </div>
         <button type="button" onClick={startNew} disabled={!canEditAuditWork}
-          className="border border-node-doc/50 bg-node-doc/10 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-node-doc disabled:cursor-not-allowed disabled:opacity-45">
+          className="boton boton-lleno">
           Nueva evidencia
         </button>
       </div>
 
-      {isReadOnlyDemo && (
-        <div className="mb-4 border border-rule bg-[#0B0F15]/70 p-3 text-xs text-ink-muted">
-          Modo demo: el expediente se muestra en solo lectura.
+      {soloLectura && (
+        <div className="mb-4 border border-rule bg-surface p-3 text-xs text-ink-muted">
+          {soloLectura}
         </div>
       )}
 
       {/* Filters */}
       <div className="mb-4 flex flex-wrap gap-2">
         <button type="button" onClick={() => setSelectedTipo(null)}
-          className={`border px-3 py-1.5 text-xs transition-colors ${!selectedTipo ? 'border-signal/50 bg-signal/10 text-ink' : 'border-rule text-ink-muted hover:text-ink'}`}
-          style={{ fontFamily: 'var(--font-mono)' }}>
+          className={`border px-3 py-1.5 text-xs transition-colors ${!selectedTipo ? 'border-signal/50 bg-signal/10 text-ink' : 'border-rule text-ink-muted hover:text-ink'}`}>
           Todo ({evidenciasActivas.length})
         </button>
         {tipos.filter(t => evidenciasActivas.some(e => e.tipo === t)).map(tipo => (
           <button key={tipo} type="button" onClick={() => setSelectedTipo(selectedTipo === tipo ? null : tipo)}
-            className={`border px-3 py-1.5 text-xs transition-colors ${selectedTipo === tipo ? 'border-signal/50 bg-signal/10 text-ink' : 'border-rule text-ink-muted hover:text-ink'}`}
-            style={{ fontFamily: 'var(--font-mono)' }}>
+            className={`border px-3 py-1.5 text-xs transition-colors ${selectedTipo === tipo ? 'border-signal/50 bg-signal/10 text-ink' : 'border-rule text-ink-muted hover:text-ink'}`}>
             {tipoLabels[tipo]} ({evidenciasActivas.filter(e => e.tipo === tipo).length})
           </button>
         ))}
         <div className="w-px bg-rule" />
         {(['todos', 'pendiente', 'revisado', 'observado'] as ReviewFilter[]).map(f => (
           <button key={f} type="button" onClick={() => setReviewFilter(f)}
-            className={`border px-3 py-1.5 text-xs transition-colors ${reviewFilter === f ? 'border-signal/50 bg-signal/10 text-ink' : 'border-rule text-ink-muted hover:text-ink'}`}
-            style={{ fontFamily: 'var(--font-mono)' }}>
+            className={`border px-3 py-1.5 text-xs transition-colors ${reviewFilter === f ? 'border-signal/50 bg-signal/10 text-ink' : 'border-rule text-ink-muted hover:text-ink'}`}>
             {f === 'todos' ? 'Todos' : f === 'pendiente' ? 'Pendiente' : f === 'revisado' ? 'Revisado' : 'Observado'}
           </button>
         ))}
@@ -188,7 +187,7 @@ export default function EvidenciasPage() {
         {/* Left: table */}
         <div className="min-h-0 overflow-auto border border-rule">
           <table className="w-full border-collapse text-left text-sm">
-            <thead className="sticky top-0 bg-[#0B0F15]" style={{ fontFamily: 'var(--font-mono)' }}>
+            <thead className="sticky top-0 bg-surface">
               <tr className="label-eyebrow text-ink-muted">
                 <th className="border-b border-rule px-3 py-2.5 font-medium">Código</th>
                 <th className="border-b border-rule px-3 py-2.5 font-medium">Evidencia</th>
@@ -204,21 +203,21 @@ export default function EvidenciasPage() {
                   <tr key={evd.id}
                     className={`cursor-pointer border-b border-rule/50 transition-colors last:border-b-0 ${isSelected ? 'bg-paper-warm' : 'hover:bg-paper-warm/50'}`}
                     onClick={() => { setSelectedId(selectedId === evd.id ? null : evd.id); setDraft(null); }}>
-                    <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-signal" style={{ fontFamily: 'var(--font-mono)' }}>{evd.id}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-xs text-signal">{evd.id}</td>
                     <td className="max-w-52 px-3 py-2.5 text-ink">
                       <span className="line-clamp-2 leading-snug">{evd.titulo}</span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-xs text-ink-muted">{tipoLabels[evd.tipo]}</td>
                     <td className="px-3 py-2.5">
-                      <span className={`inline-flex border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] ${
+                      <span className={`inline-flex border px-2 py-0.5  text-xs   ${
                         (evd.estadoRevision ?? 'pendiente') === 'revisado' ? 'border-olive/45 text-olive' :
                         (evd.estadoRevision ?? 'pendiente') === 'observado' ? 'border-amber-signal/45 text-amber-signal' :
                         'border-rule text-ink-muted'
-                      }`} style={{ fontFamily: 'var(--font-mono)' }}>
+                      }`}>
                         {reviewStatusLabel(evd.estadoRevision ?? 'pendiente')}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>{evd.fecha}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-xs text-ink-muted">{evd.fecha}</td>
                   </tr>
                 );
               })}
@@ -232,15 +231,15 @@ export default function EvidenciasPage() {
         {/* Right: detail/form */}
         <div className="min-h-0 overflow-auto">
           {draft ? (
-            <EvidenceForm draft={draft} setDraft={setDraft} onSave={saveDraft} onCancel={() => setDraft(null)} hallazgos={caso.hallazgos.filter(h => !h.descartado)} />
+            <EvidenceForm draft={draft} setDraft={setDraft} onSave={saveDraft} onCancel={() => setDraft(null)} casoId={caso.id} hallazgos={caso.hallazgos.filter(h => !h.descartado)} />
           ) : selectedEvidencia ? (
             <div className="audit-file-surface p-5">
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
-                  <div className="mb-1 label-eyebrow text-marco-cobit" style={{ fontFamily: 'var(--font-mono)' }}>
+                  <div className="mb-1 label-eyebrow text-marco-cobit">
                     {selectedEvidencia.id} / {tipoLabels[selectedEvidencia.tipo]}
                   </div>
-                  <h2 className="font-display text-lg font-bold text-ink" style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}>
+                  <h2 className="font-display text-lg font-bold text-ink">
                     {selectedEvidencia.titulo}
                   </h2>
                 </div>
@@ -266,6 +265,7 @@ export default function EvidenciasPage() {
                   {selectedEvidencia.archivoAdjunto && <PanelMetric label="Tamaño" value={formatBytes(selectedEvidencia.archivoAdjunto.tamanoBytes)} />}
                   <PanelMetric label="Confidencialidad" value={selectedEvidencia.confidencialidad ?? 'interna'} />
                 </div>
+                {selectedEvidencia.archivoAdjunto?.almacenamiento === 'guardado' && <ArchivoGuardado casoId={caso.id} archivo={selectedEvidencia.archivoAdjunto} />}
                 <PanelBlock title="Fuente"><div className="text-sm text-ink-muted">{selectedEvidencia.fuente}</div></PanelBlock>
                 {(selectedEvidencia.criterios ?? []).length > 0 && (
                   <PanelBlock title="Criterios asociados">
@@ -283,7 +283,7 @@ export default function EvidenciasPage() {
                       {hallazgosDeEvidencia.map(h => (
                         <Link key={h.id} href={`/casos/${caso.id}/hallazgos/ficha?id=${h.id}`}
                           className="block border-l border-rule pl-3 text-xs text-ink-muted transition-colors hover:border-signal hover:text-ink">
-                          <span className="font-mono text-signal" style={{ fontFamily: 'var(--font-mono)' }}>{h.numero}</span>
+                          <span className="text-signal">{h.numero}</span>
                           <span className="ml-2">{h.titulo}</span>
                         </Link>
                       ))}
@@ -296,7 +296,7 @@ export default function EvidenciasPage() {
             <div className="flex h-full items-center justify-center border border-dashed border-rule p-8 text-center">
               <div>
                 <div className="text-sm text-ink-muted">Selecciona una evidencia</div>
-                <div className="mt-2 text-xs text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+                <div className="mt-2 text-xs text-ink-muted">
                   para ver detalle, fuente, criterios y hallazgos vinculados
                 </div>
               </div>
@@ -308,7 +308,8 @@ export default function EvidenciasPage() {
   );
 }
 
-function EvidenceForm({ draft, setDraft, onSave, onCancel, hallazgos }: {
+function EvidenceForm({ draft, setDraft, onSave, onCancel, casoId, hallazgos }: {
+  casoId: string;
   draft: EvidenceDraft; setDraft: Dispatch<SetStateAction<EvidenceDraft | null>>;
   onSave: () => void; onCancel: () => void;
   hallazgos: Array<{ id: string; numero: string; titulo: string }>;
@@ -324,22 +325,33 @@ function EvidenceForm({ draft, setDraft, onSave, onCancel, hallazgos }: {
       return { ...prev, [key]: Array.from(set) };
     });
   };
-  const handleFileSelected = (file: File | undefined) => {
+  const [subida, setSubida] = useState<{ subiendo?: string; error?: string }>({});
+  const handleFileSelected = async (file: File | undefined) => {
     if (!file) return;
+    if (file.size > MAX_ARCHIVO_MB * 1024 * 1024) return setSubida({ error: `El archivo pesa más de ${MAX_ARCHIVO_MB} MB.` });
+    setSubida({ subiendo: file.name });
+    let guardado: { id: string; nombre: string; tipo: string; tamano: number; hash: string };
+    try {
+      const datos = new URLSearchParams({ nombre: file.name, tipo: file.type });
+      guardado = (await pedir<{ archivo: typeof guardado }>('POST', `/casos/${casoId}/archivos?${datos}`, { archivo: file })).archivo;
+    } catch (error) {
+      return setSubida({ error: mensajeDe(error) });
+    }
+    setSubida({});
     const extension = file.name.includes('.') ? file.name.split('.').pop()?.toUpperCase() : '';
     const archivoAdjunto: ArchivoEvidencia = {
-      nombre: file.name, tipoMime: file.type, tamanoBytes: file.size,
-      ultimaModificacion: new Date(file.lastModified).toISOString(), almacenamiento: 'metadata-only',
+      nombre: guardado.nombre, tipoMime: guardado.tipo, tamanoBytes: guardado.tamano, hash: guardado.hash, referencia: guardado.id,
+      ultimaModificacion: new Date(file.lastModified).toISOString(), almacenamiento: 'guardado',
     };
-    setDraft(prev => prev ? { ...prev, nombreArchivo: file.name, formato: prev.formato || extension || prev.formato, archivoAdjunto } : prev);
+    setDraft(prev => prev ? { ...prev, nombreArchivo: guardado.nombre, hashDocumento: guardado.hash, formato: prev.formato || extension || prev.formato, archivoAdjunto } : prev);
   };
 
   return (
     <div className="audit-file-surface p-5">
-      <div className="mb-1 label-eyebrow text-marco-cobit" style={{ fontFamily: 'var(--font-mono)' }}>
+      <div className="mb-1 label-eyebrow text-marco-cobit">
         {draft.id ? `Editar ${draft.id}` : 'Nueva evidencia'}
       </div>
-      <h2 className="mb-4 font-display text-lg font-bold text-ink" style={{ fontFamily: 'var(--font-display)' }}>Ficha documental</h2>
+      <h2 className="mb-4 font-display text-lg font-bold text-ink">Ficha documental</h2>
 
       <div className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
@@ -364,13 +376,15 @@ function EvidenceForm({ draft, setDraft, onSave, onCancel, hallazgos }: {
               <option value="publica">Pública</option><option value="interna">Interna</option><option value="confidencial">Confidencial</option><option value="restringida">Restringida</option>
             </select>
           </Field>
-          <Field label="Hash / checksum"><input value={draft.hashDocumento} onChange={e => update('hashDocumento', e.target.value)} className="field-input" placeholder="SHA-256 opcional" /></Field>
+          <Field label="Hash / checksum"><input value={draft.hashDocumento} onChange={e => update('hashDocumento', e.target.value)} readOnly={draft.archivoAdjunto?.almacenamiento === 'guardado'} className="field-input text-xs" placeholder="SHA-256, se calcula al adjuntar" /></Field>
         </div>
-        <Field label="Registrar archivo local">
-          <input type="file" onChange={e => handleFileSelected(e.target.files?.[0])} className="field-input" />
+        <Field label="Adjuntar archivo">
+          <input type="file" disabled={Boolean(subida.subiendo)} onChange={e => void handleFileSelected(e.target.files?.[0])} className="field-input" />
+          {subida.subiendo && <p role="status" className="mt-2 text-xs text-signal">Subiendo {subida.subiendo}…</p>}
+          {subida.error && <p role="alert" className="mt-2 text-xs text-vermilion">{subida.error}</p>}
           {draft.archivoAdjunto && (
-            <div className="mt-2 border border-rule bg-[#0B0F15]/70 p-2 text-xs text-ink-muted">
-              {draft.archivoAdjunto.nombre} / {formatBytes(draft.archivoAdjunto.tamanoBytes)} / solo metadatos
+            <div className="mt-2 border border-rule bg-surface p-2 text-xs text-ink-muted">
+              {draft.archivoAdjunto.nombre} / {formatBytes(draft.archivoAdjunto.tamanoBytes)}{draft.archivoAdjunto.almacenamiento === 'guardado' ? ' / guardado' : ' / solo el nombre'}
             </div>
           )}
         </Field>
@@ -378,7 +392,7 @@ function EvidenceForm({ draft, setDraft, onSave, onCancel, hallazgos }: {
           {hallazgos.map(h => (
             <label key={h.id} className="check-row">
               <input type="checkbox" checked={draft.hallazgos.includes(h.id)} onChange={() => toggle('hallazgos', h.id)} />
-              <span className="font-mono text-signal" style={{ fontFamily: 'var(--font-mono)' }}>{h.numero}</span>
+              <span className="text-signal">{h.numero}</span>
               <span>{h.titulo}</span>
             </label>
           ))}
@@ -387,33 +401,50 @@ function EvidenceForm({ draft, setDraft, onSave, onCancel, hallazgos }: {
           {todosLosCriterios.map(c => (
             <label key={c.id} className="check-row">
               <input type="checkbox" checked={draft.criterios.includes(c.id)} onChange={() => toggle('criterios', c.id)} />
-              <span className="font-mono text-signal" style={{ fontFamily: 'var(--font-mono)' }}>{c.marco} {c.codigo}</span>
+              <span className="text-signal">{c.marco} {c.codigo}</span>
               <span>{c.nombre}</span>
             </label>
           ))}
         </Checklist>
-        <label className="flex items-center gap-2 border border-rule bg-[#0B0F15]/70 px-3 py-2 text-xs text-ink-muted">
+        <label className="flex items-center gap-2 border border-rule bg-surface px-3 py-2 text-xs text-ink-muted">
           <input type="checkbox" checked={draft.enTablero} onChange={e => update('enTablero', e.target.checked)} />
           Agregar o mantener como nodo en el tablero visual
         </label>
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" onClick={onCancel} className="border border-rule px-4 py-2 text-sm text-ink-muted hover:text-ink">Cancelar</button>
-          <button type="button" onClick={onSave} className="border border-node-doc/55 bg-node-doc/15 px-4 py-2 text-sm font-semibold text-ink hover:border-node-doc">Guardar evidencia</button>
+          <button type="button" onClick={onSave} disabled={Boolean(subida.subiendo) || !draft.titulo.trim()} className="boton boton-lleno">Guardar evidencia</button>
         </div>
       </div>
     </div>
   );
 }
 
+function ArchivoGuardado({ casoId, archivo }: { casoId: string; archivo: ArchivoEvidencia }) {
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <PanelBlock title="Archivo adjunto">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 text-sm text-ink">{archivo.nombre}</div>
+        <button type="button" onClick={() => { setError(null); descargarArchivo(casoId, archivo.referencia!, archivo.nombre).catch(e => setError(mensajeDe(e))); }}
+          className="boton">
+          Descargar
+        </button>
+      </div>
+      <div className="mt-2 break-all text-xs text-ink-muted">SHA-256 {archivo.hash}</div>
+      {error && <p role="alert" className="mt-2 text-xs text-vermilion">{error}</p>}
+    </PanelBlock>
+  );
+}
+
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (<label className="block"><div className="mb-1 label-field" style={{ fontFamily: 'var(--font-mono)' }}>{label}</div>{children}</label>);
+  return (<label className="block"><div className="mb-1 label-field">{label}</div>{children}</label>);
 }
 function Checklist({ title, children }: { title: string; children: React.ReactNode }) {
-  return (<div className="border border-rule bg-surface-2/70 p-3"><div className="mb-2 label-eyebrow" style={{ fontFamily: 'var(--font-mono)' }}>{title}</div><div className="max-h-44 space-y-1 overflow-auto pr-1">{children}</div></div>);
+  return (<div className="border border-rule bg-surface-2/70 p-3"><div className="mb-2 label-eyebrow">{title}</div><div className="max-h-44 space-y-1 overflow-auto pr-1">{children}</div></div>);
 }
 function PanelBlock({ title, children }: { title: string; children: React.ReactNode }) {
-  return (<div className="border-t border-rule pt-3"><div className="mb-2 label-eyebrow" style={{ fontFamily: 'var(--font-mono)' }}>{title}</div>{children}</div>);
+  return (<div className="border-t border-rule pt-3"><div className="mb-2 label-eyebrow">{title}</div>{children}</div>);
 }
 function PanelMetric({ label, value }: { label: string; value: string }) {
-  return (<div className="border border-rule bg-surface-2/70 p-3"><div className="mb-1 label-field" style={{ fontFamily: 'var(--font-mono)' }}>{label}</div><div className="font-mono text-xs text-ink" style={{ fontFamily: 'var(--font-mono)' }}>{value}</div></div>);
+  return (<div className="border border-rule bg-surface-2/70 p-3"><div className="mb-1 label-field">{label}</div><div className="text-xs text-ink">{value}</div></div>);
 }

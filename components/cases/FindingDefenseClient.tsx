@@ -36,7 +36,7 @@ export default function FindingDefenseClient({ caseId }: { caseId: string }) {
 
   return (
     <div className="w-full max-w-none p-6 xl:p-8">
-      <div className="mb-6 flex items-center gap-2 text-xs text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+      <div className="mb-6 flex items-center gap-2 text-xs text-ink-muted">
         <Link href={`/casos/${caseId}/hallazgos`} className="hover:text-ink">&lt;- Hallazgos</Link>
         <span>/</span>
         <Link href={`/casos/${caseId}/hallazgos/ficha?id=${findingId}`} className="hover:text-ink">{hallazgo.numero}</Link>
@@ -47,19 +47,19 @@ export default function FindingDefenseClient({ caseId }: { caseId: string }) {
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="max-w-4xl">
             <div className="mb-2 flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs text-signal" style={{ fontFamily: 'var(--font-mono)' }}>{hallazgo.numero}</span>
+              <span className="text-xs text-signal">{hallazgo.numero}</span>
               <StatusPill status={hallazgo.severidad} size="sm" />
               <StatusPill status={hallazgo.estadoRespuesta} size="sm" />
               <SupportPill score={support.score} status={support.status} />
             </div>
-            <h1 className="font-display text-3xl font-bold leading-tight text-ink" style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}>
+            <h1 className="font-display text-2xl font-bold leading-tight text-ink">
               Defensa del hallazgo
             </h1>
             <p className="mt-2 text-lg leading-snug text-ink-soft">{hallazgo.titulo}</p>
           </div>
           <Link
             href={sheet.boardUrl}
-            className="border border-signal/45 bg-signal/10 px-4 py-2 text-sm font-semibold text-signal transition-colors hover:border-signal hover:text-ink"
+            className="boton boton-lleno"
           >
             Abrir tablero
           </Link>
@@ -168,7 +168,7 @@ export default function FindingDefenseClient({ caseId }: { caseId: string }) {
 
 function SupportPill({ score, status }: { score: number; status: FindingSupportStatus }) {
   return (
-    <span className={`border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] ${supportClasses[status]}`} style={{ fontFamily: 'var(--font-mono)' }}>
+    <span className={`border px-2 py-0.5  text-xs   ${supportClasses[status]}`}>
       {score}% {supportStatusLabel(status)}
     </span>
   );
@@ -176,16 +176,16 @@ function SupportPill({ score, status }: { score: number; status: FindingSupportS
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border border-rule bg-[#101721] p-4">
-      <div className="font-mono text-[10px] uppercase tracking-widest text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>{label}</div>
-      <div className="mt-1 font-mono text-sm text-ink" style={{ fontFamily: 'var(--font-mono)' }}>{value}</div>
+    <div className="border border-rule bg-surface p-4">
+      <div className="text-xs text-ink-muted">{label}</div>
+      <div className="mt-1 text-sm text-ink">{value}</div>
     </div>
   );
 }
 
 function SectionTitle({ title, compact = false }: { title: string; compact?: boolean }) {
   return (
-    <div className={`${compact ? 'mb-2' : 'mb-4'} font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted`} style={{ fontFamily: 'var(--font-mono)' }}>
+    <div className={`${compact ? 'mb-2' : 'mb-4'}  text-xs   text-ink-muted`}>
       {title}
     </div>
   );
@@ -193,8 +193,8 @@ function SectionTitle({ title, compact = false }: { title: string; compact?: boo
 
 function TextBlock({ title, text }: { title: string; text: string }) {
   return (
-    <div className="border border-rule bg-[#0B0F15]/70 p-4">
-      <div className="mb-2 font-mono text-[10px] uppercase tracking-widest text-signal" style={{ fontFamily: 'var(--font-mono)' }}>{title}</div>
+    <div className="border border-rule bg-surface p-4">
+      <div className="mb-2 text-xs text-signal">{title}</div>
       <p className="text-sm leading-relaxed text-ink-soft">{text || 'Sin información registrada.'}</p>
     </div>
   );
@@ -216,7 +216,7 @@ function TracePanel({ title, children }: { title: string; children: React.ReactN
 function TraceRow({ code, title, detail }: { code: string; title: string; detail: string }) {
   return (
     <div className="border-l border-rule pl-3">
-      <div className="font-mono text-[10px] text-signal" style={{ fontFamily: 'var(--font-mono)' }}>{code}</div>
+      <div className="text-xs text-signal">{code}</div>
       <div className="mt-0.5 text-sm leading-snug text-ink-soft">{title}</div>
       {detail && <div className="mt-0.5 text-xs leading-relaxed text-ink-muted">{detail}</div>}
     </div>

@@ -13,16 +13,16 @@ type TimelineDate = {
 };
 
 const tipoConfig: Record<TipoEvento, { label: string; color: string; bg: string; shape: 'circle' | 'diamond' | 'square' | 'hexagon' }> = {
-  'solicitud-info': { label: 'Solicitud', color: '#4A7BA7', bg: '#132234', shape: 'square' },
-  'recepcion-evidencia': { label: 'Evidencia', color: '#8B6BC5', bg: '#211A34', shape: 'circle' },
-  'registro-evidencia': { label: 'Registro', color: '#5CB7E8', bg: '#102536', shape: 'circle' },
-  entrevista: { label: 'Entrevista', color: '#6E94B8', bg: '#152538', shape: 'hexagon' },
-  'prueba-aplicada': { label: 'Prueba', color: '#65A983', bg: '#142821', shape: 'diamond' },
-  'observacion-identificada': { label: 'Observación', color: '#D8A437', bg: '#2A2112', shape: 'diamond' },
-  'hallazgo-emitido': { label: 'Hallazgo', color: '#E86649', bg: '#2D1714', shape: 'diamond' },
-  'respuesta-banco': { label: 'Respuesta', color: '#52B77B', bg: '#12281A', shape: 'square' },
-  'revision-auditor': { label: 'Revisión', color: '#E4B33A', bg: '#2A2215', shape: 'hexagon' },
-  cierre: { label: 'Cierre', color: '#D7C18A', bg: '#252318', shape: 'hexagon' },
+  'solicitud-info': { label: 'Solicitud', color: '#285E8C', bg: '#DCE9F4', shape: 'square' },
+  'recepcion-evidencia': { label: 'Evidencia', color: '#5D449A', bg: '#E7E0F4', shape: 'circle' },
+  'registro-evidencia': { label: 'Registro', color: '#0B6A85', bg: '#D6EEF5', shape: 'circle' },
+  entrevista: { label: 'Entrevista', color: '#285E8C', bg: '#DCE9F4', shape: 'hexagon' },
+  'prueba-aplicada': { label: 'Prueba', color: '#22705A', bg: '#D9EFE7', shape: 'diamond' },
+  'observacion-identificada': { label: 'Observación', color: '#7A5A10', bg: '#F6E8C3', shape: 'diamond' },
+  'hallazgo-emitido': { label: 'Hallazgo', color: '#B02A18', bg: '#F9DDD6', shape: 'diamond' },
+  'respuesta-banco': { label: 'Respuesta', color: '#2B6B45', bg: '#DCEEDF', shape: 'square' },
+  'revision-auditor': { label: 'Revisión', color: '#7F5A00', bg: '#FFF1CC', shape: 'hexagon' },
+  cierre: { label: 'Cierre', color: '#3B4854', bg: '#E8ECEF', shape: 'hexagon' },
 };
 
 function parseTimelineDate(value: string, index: number): TimelineDate {
@@ -37,7 +37,7 @@ function parseTimelineDate(value: string, index: number): TimelineDate {
 
   return {
     day: String(Number(day)).padStart(2, '0'),
-    month: date.toLocaleString('es', { month: 'short' }).replace('.', '').toUpperCase(),
+    month: date.toLocaleString('es', { month: 'short' }).replace('.', ''),
     year,
     time,
     full: `${String(Number(day)).padStart(2, '0')}/${String(Number(month)).padStart(2, '0')}/${year}`,
@@ -85,17 +85,12 @@ export default function Timeline({ eventos }: TimelineProps) {
   const last = dates.at(-1)?.full ?? 'sin eventos';
 
   return (
-    <section className="relative w-full overflow-hidden border border-rule bg-[#070B10]/80">
+    <section className="relative w-full overflow-hidden border border-rule bg-surface">
       <div
-        className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-[#0C121A]/85 px-5 py-3"
-        style={{
-          backgroundImage:
-            'linear-gradient(90deg, rgba(216,164,55,0.08), transparent 36%), linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px)',
-          backgroundSize: 'auto, 18px 18px',
-        }}
+        className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-surface px-5 py-3"
       >
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-signal" style={{ fontFamily: 'var(--font-mono)' }}>
+          <div className="text-xs text-signal">
             Bitácora temporal del expediente
           </div>
           <div className="mt-1 text-sm text-ink-soft">
@@ -106,13 +101,12 @@ export default function Timeline({ eventos }: TimelineProps) {
           {Object.entries(tipoConfig).slice(0, 5).map(([tipo, cfg]) => (
             <span
               key={tipo}
-              className="border px-2 py-1 font-mono text-[9px] uppercase tracking-[0.11em]"
+              className="border px-2 py-1 text-xs"
               style={{
                 borderColor: `${cfg.color}55`,
                 background: `${cfg.color}12`,
                 color: cfg.color,
-                fontFamily: 'var(--font-mono)',
-              }}
+                }}
             >
               {cfg.label}
             </span>
@@ -123,19 +117,13 @@ export default function Timeline({ eventos }: TimelineProps) {
       <div className="relative w-full overflow-x-auto overflow-y-visible pb-6">
         <div
           className="relative min-w-max px-8 py-8"
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(109,130,155,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(109,130,155,0.08) 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
-          }}
         >
           <div
             className="absolute left-8 right-8"
             style={{
               top: '258px',
               height: '2px',
-              background: 'linear-gradient(to right, rgba(74,123,167,0), rgba(96,118,143,0.65), rgba(216,164,55,0.45), rgba(96,118,143,0.65), rgba(74,123,167,0))',
-              boxShadow: '0 0 18px rgba(90,120,150,0.16)',
+              background: 'var(--color-rule-strong)',
             }}
           />
 
@@ -149,25 +137,24 @@ export default function Timeline({ eventos }: TimelineProps) {
                 <article
                   key={evento.id}
                   className="relative grid grid-rows-[166px_38px_68px_38px_188px] justify-items-center"
-                  style={{ animationDelay: `${index * 65}ms` }}
                 >
                   {isAbove && (
                     <TimelineCard evento={evento} color={cfg.color} bg={cfg.bg} label={cfg.label} className="row-start-1 self-end" />
                   )}
 
-                  <TimelineStem color={cfg.color} className="row-start-2" direction={isAbove ? 'down' : 'up'} />
+                  <TimelineStem color={cfg.color} className="row-start-2" />
 
                   <div className="relative row-start-3 flex flex-col items-center justify-center gap-1">
                     <DateBadge date={date} color={cfg.color} />
                     <div
-                      className="relative flex h-8 w-8 items-center justify-center rounded-full border bg-[#071018]"
-                      style={{ borderColor: `${cfg.color}60`, boxShadow: `0 0 18px ${cfg.color}22` }}
+                      className="relative flex h-8 w-8 items-center justify-center rounded-full border bg-surface"
+                      style={{ borderColor: `${cfg.color}60` }}
                     >
                       <NodeMark tipo={evento.tipo} color={cfg.color} />
                     </div>
                   </div>
 
-                  <TimelineStem color={cfg.color} className="row-start-4" direction={isAbove ? 'up' : 'down'} />
+                  <TimelineStem color={cfg.color} className="row-start-4" />
 
                   {!isAbove && (
                     <TimelineCard evento={evento} color={cfg.color} bg={cfg.bg} label={cfg.label} className="row-start-5 self-start" />
@@ -203,22 +190,22 @@ function TimelineCard({
 
   return (
     <div
-      className={`w-[252px] rounded-sm border p-3 shadow-[0_18px_40px_rgba(0,0,0,0.22)] ${className ?? ''}`}
+      className={`w-[252px] rounded-sm border p-3 ${className ?? ''}`}
       style={{
-        background: `linear-gradient(140deg, ${bg}F2, rgba(9,14,21,0.94))`,
-        borderColor: `${color}55`,
+        background: '#fff',
+        borderColor: color, borderTopWidth: 4,
       }}
     >
       <div className="mb-2 flex items-start justify-between gap-3">
-        <div className="font-mono text-[10px] uppercase tracking-[0.15em]" style={{ fontFamily: 'var(--font-mono)', color }}>
+        <div className="text-xs" style={{ color }}>
           {label}
         </div>
-        <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color, boxShadow: `0 0 12px ${color}66` }} />
+        <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
       </div>
       <h3 className="text-sm font-semibold leading-snug text-ink">
         {evento.titulo}
       </h3>
-      <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">
+      <p className="mt-2 text-xs leading-relaxed text-ink-muted">
         {evento.descripcion || 'Sin descripción registrada.'}
       </p>
       {links.length > 0 && (
@@ -226,13 +213,12 @@ function TimelineCard({
           {links.map(link => (
             <span
               key={link}
-              className="border px-1.5 py-0.5 font-mono text-[9px] uppercase"
+              className="border px-1.5 py-0.5 text-xs"
               style={{
                 borderColor: `${color}45`,
-                background: 'rgba(7,11,16,0.62)',
+                background: bg,
                 color,
-                fontFamily: 'var(--font-mono)',
-              }}
+                }}
             >
               {link}
             </span>
@@ -243,12 +229,12 @@ function TimelineCard({
   );
 }
 
-function TimelineStem({ color, className, direction }: { color: string; className?: string; direction: 'up' | 'down' }) {
+function TimelineStem({ color, className, }: { color: string; className?: string }) {
   return (
     <div
       className={`h-full w-px ${className ?? ''}`}
       style={{
-        background: `linear-gradient(to ${direction === 'down' ? 'bottom' : 'top'}, ${color}22, ${color}CC)`,
+        background: color,
       }}
     />
   );
@@ -261,16 +247,15 @@ function DateBadge({ date, color }: { date: TimelineDate; color: string }) {
       style={{
         background: `${color}18`,
         borderColor: `${color}45`,
-        boxShadow: `0 0 20px ${color}14`,
       }}
     >
-      <span className="font-display text-lg font-bold tabular-nums" style={{ fontFamily: 'var(--font-display)', color, lineHeight: 1 }}>
+      <span className="font-display text-lg font-bold tabular-nums" style={{ color, lineHeight: 1 }}>
         {date.day}
       </span>
-      <span className="mt-0.5 font-mono text-[8px] uppercase tracking-[0.12em]" style={{ fontFamily: 'var(--font-mono)', color: `${color}D8` }}>
+      <span className="mt-0.5 text-xs" style={{ color: `${color}D8` }}>
         {date.month} {date.year}
       </span>
-      <span className="mt-1 border-t px-1 pt-1 font-mono text-[9px] tabular-nums" style={{ borderColor: `${color}40`, color: '#E8E1D0', fontFamily: 'var(--font-mono)' }}>
+      <span className="mt-1 border-t px-1 pt-1 text-xs tabular-nums" style={{ borderColor: `${color}40`, color: '#17212B', }}>
         {date.time}
       </span>
     </div>

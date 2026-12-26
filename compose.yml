@@ -1,0 +1,30 @@
+services:
+  web:
+    build: .
+    ports: ["${DIRECCION:-127.0.0.1}:${PUERTO:-3000}:3000"]
+    environment:
+      DATABASE_URL: postgres://auditoria:${CLAVE_BASE:-auditoria}@base:5432/auditoria
+      # 1 carga el expediente de ejemplo y una cuenta por rol, con contraseña conocida. Ponlo en 0 para usarlo con datos propios.
+      EJEMPLOS: ${EJEMPLOS:-1}
+      # 0 cierra el registro: las cuentas las crea quien lidera cada auditoría.
+      REGISTRO: ${REGISTRO:-1}
+    depends_on:
+      base: { condition: service_healthy }
+    restart: unless-stopped
+
+  base:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: auditoria
+      POSTGRES_PASSWORD: ${CLAVE_BASE:-auditoria}
+      POSTGRES_DB: auditoria
+    volumes: [datos:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auditoria"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  datos:

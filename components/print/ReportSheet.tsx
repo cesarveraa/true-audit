@@ -1,3 +1,4 @@
+import AuditMark from '@/components/shell/AuditMark';
 import { etiqueta } from '@/lib/etiquetas';
 import type { Caso } from '@/lib/types';
 import StatusPill from '@/components/data/StatusPill';
@@ -37,51 +38,23 @@ export default function ReportSheet({ caso }: ReportSheetProps) {
   const reasoningLog = buildRelationReasoningLog(caso);
 
   return (
-    <div className="print-document font-sans" style={{ fontFamily: 'var(--font-sans)' }}>
+    <div className="print-document font-sans">
       {/* ─── PORTADA ─── */}
       <div className="min-h-[297mm] flex flex-col border border-rule p-5 sm:p-12 mb-8 relative overflow-hidden">
-        {/* Marca de agua */}
-        <div
-          className="absolute inset-0 flex items-center justify-center pointer-events-none"
-          aria-hidden="true"
-        >
-          <div
-            className="font-display font-black text-center leading-none select-none"
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: '18rem',
-              color: '#D9D2C2',
-              opacity: 0.12,
-              letterSpacing: '0em',
-              transform: 'rotate(-15deg)',
-            }}
-          >
-            TA
-          </div>
-        </div>
 
         <div className="relative z-10 flex flex-col h-full">
           {/* Header */}
           <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-ink pb-6 mb-12">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 border-2 border-ink flex items-center justify-center">
-                <span
-                  className="font-display font-black text-xl"
-                  style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
-                >
-                  TA
-                </span>
-              </div>
+              <AuditMark tam={52} />
               <div>
                 <div
                   className="font-display text-2xl font-bold text-ink"
-                  style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
                 >
                   True Audit
                 </div>
                 <div
-                  className="text-ink-muted text-xs uppercase tracking-widest"
-                  style={{ fontFamily: 'var(--font-mono)' }}
+                  className="text-ink-muted text-xs"
                 >
                   Sistema de Auditoría de Sistemas
                 </div>
@@ -89,14 +62,12 @@ export default function ReportSheet({ caso }: ReportSheetProps) {
             </div>
             <div className="text-right">
               <div
-                className="font-mono text-xs text-ink-muted uppercase tracking-wider"
-                style={{ fontFamily: 'var(--font-mono)' }}
+                className="text-xs text-ink-muted"
               >
                 Expediente
               </div>
               <div
                 className="font-display text-3xl font-bold text-vermilion"
-                style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
               >
                 {caso.numero}
               </div>
@@ -106,14 +77,13 @@ export default function ReportSheet({ caso }: ReportSheetProps) {
           {/* Title block */}
           <div className="flex-1 flex flex-col justify-center">
             <div
-              className="font-mono text-xs text-ink-muted uppercase tracking-widest mb-4"
-              style={{ fontFamily: 'var(--font-mono)' }}
+              className="text-xs text-ink-muted mb-4"
             >
-              Informe de Auditoría · Tecnología de la Información
+              Informe de auditoría de Tecnología de la Información
             </div>
             <h1
               className="font-display font-bold text-ink mb-6 leading-tight"
-              style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(2rem, 7vw, 3rem)', letterSpacing: '0em' }}
+              style={{ fontSize: 'clamp(2rem, 7vw, 3rem)' }}
             >
               {caso.titulo}
             </h1>
@@ -127,8 +97,7 @@ export default function ReportSheet({ caso }: ReportSheetProps) {
             {/* Team */}
             <div className="border-t border-rule pt-6">
               <div
-                className="font-mono text-xs text-ink-muted uppercase tracking-widest mb-3"
-                style={{ fontFamily: 'var(--font-mono)' }}
+                className="text-xs text-ink-muted mb-3"
               >
                 Equipo auditor
               </div>
@@ -155,7 +124,7 @@ export default function ReportSheet({ caso }: ReportSheetProps) {
                 <div key={i} className={`pr-6 ${i > 0 ? 'pl-6 border-l border-rule' : ''}`}>
                   <div
                     className={`font-display font-bold ${item.a}`}
-                    style={{ fontFamily: 'var(--font-display)', fontSize: '2.5rem', letterSpacing: '0em' }}
+                    style={{ fontSize: '2.5rem' }}
                   >
                     {item.n}
                   </div>
@@ -172,16 +141,16 @@ export default function ReportSheet({ caso }: ReportSheetProps) {
         <SectionHeader num="01" title="Objetivo y Alcance" />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mt-6">
           <div>
-            <h3 className="text-xs font-semibold text-ink-muted uppercase tracking-widest mb-2" style={{ fontFamily: 'var(--font-mono)' }}>Objetivo</h3>
+            <h3 className="text-xs font-semibold text-ink-muted mb-2">Objetivo</h3>
             <p className="text-sm text-ink leading-relaxed">{caso.objetivo}</p>
           </div>
           <div>
-            <h3 className="text-xs font-semibold text-ink-muted uppercase tracking-widest mb-2" style={{ fontFamily: 'var(--font-mono)' }}>Alcance</h3>
+            <h3 className="text-xs font-semibold text-ink-muted mb-2">Alcance</h3>
             <p className="text-sm text-ink leading-relaxed">{caso.alcance}</p>
           </div>
         </div>
         <div className="mt-6 pt-6 border-t border-rule">
-          <h3 className="text-xs font-semibold text-ink-muted uppercase tracking-widest mb-2" style={{ fontFamily: 'var(--font-mono)' }}>Metodología</h3>
+          <h3 className="text-xs font-semibold text-ink-muted mb-2">Metodología</h3>
           <p className="text-sm text-ink leading-relaxed">{caso.metodologia}</p>
         </div>
       </div>
@@ -193,14 +162,12 @@ export default function ReportSheet({ caso }: ReportSheetProps) {
           {caso.hallazgos.map((h, i) => (
             <div key={h.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule-light pb-3">
               <span
-                className="font-mono text-xs text-ink-muted w-8 shrink-0"
-                style={{ fontFamily: 'var(--font-mono)' }}
+                className="text-xs text-ink-muted w-8 shrink-0"
               >
                 {String(i + 1).padStart(2, '0')}
               </span>
               <span
-                className="font-mono text-xs text-ink-muted w-16 shrink-0"
-                style={{ fontFamily: 'var(--font-mono)' }}
+                className="text-xs text-ink-muted w-16 shrink-0"
               >
                 {h.numero}
               </span>
@@ -221,7 +188,6 @@ export default function ReportSheet({ caso }: ReportSheetProps) {
             <div key={group.label} className={`border ${group.accent.split(' ')[1]} p-4`}>
               <div
                 className={`font-display font-bold text-4xl ${group.accent.split(' ')[2]}`}
-                style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
               >
                 {group.items.length}
               </div>
@@ -251,7 +217,7 @@ export default function ReportSheet({ caso }: ReportSheetProps) {
         <div className="mt-8 overflow-x-auto border border-rule">
           <table className="w-full min-w-[720px] border-collapse text-left text-sm">
             <thead>
-              <tr className="bg-[#0B0F15] text-[10px] uppercase tracking-wider text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+              <tr className="bg-surface text-xs text-ink-muted">
                 <th className="border-b border-rule px-3 py-2 font-medium">Hallazgo</th>
                 <th className="border-b border-rule px-3 py-2 font-medium">Sustento</th>
                 <th className="border-b border-rule px-3 py-2 font-medium">Estado</th>
@@ -262,14 +228,14 @@ export default function ReportSheet({ caso }: ReportSheetProps) {
               {supportAnalysis.map(({ hallazgo, support }) => (
                 <tr key={hallazgo.id} className="border-b border-rule-light last:border-b-0">
                   <td className="px-3 py-2">
-                    <div className="font-mono text-[10px] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>{hallazgo.numero}</div>
+                    <div className="text-xs text-ink-muted">{hallazgo.numero}</div>
                     <div className="text-xs text-ink">{hallazgo.titulo}</div>
                   </td>
                   <td className="px-3 py-2">
-                    <span className="font-mono text-sm text-ink" style={{ fontFamily: 'var(--font-mono)' }}>{support.score}%</span>
+                    <span className="text-sm text-ink">{support.score}%</span>
                   </td>
                   <td className="px-3 py-2">
-                    <span className={`inline-flex border px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider ${supportStatusClass(support.status)}`} style={{ fontFamily: 'var(--font-mono)' }}>
+                    <span className={`inline-flex border px-2 py-0.5  text-xs   ${supportStatusClass(support.status)}`}>
                       {supportStatusLabel(support.status)}
                     </span>
                   </td>
@@ -285,18 +251,18 @@ export default function ReportSheet({ caso }: ReportSheetProps) {
         </div>
 
         <div className="mt-8 border border-rule p-4">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+          <div className="text-xs text-ink-muted">
             Bitácora de razonamiento del tablero
           </div>
           {reasoningLog.length > 0 ? (
             <div className="mt-3 space-y-3">
               {reasoningLog.slice(0, 5).map(entry => (
                 <div key={entry.id} className="border-l border-rule pl-3">
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+                  <div className="text-xs text-ink-muted">
                     {entry.connection.id} / {entry.relationLabel} / {formatReportDate(entry.fecha)}
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-ink">{entry.detalle}</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                     {entry.sourceLabel} -&gt; {entry.targetLabel}
                   </p>
                 </div>
@@ -318,18 +284,16 @@ export default function ReportSheet({ caso }: ReportSheetProps) {
             const criterios = h.criterios.map(id => getCriterioById(id)).filter(Boolean) as NonNullable<ReturnType<typeof getCriterioById>>[];
             const support = supportByFinding.get(h.id);
             return (
-              <div key={h.id} className="border-l-4 pl-6" style={{ borderColor: h.severidad === 'critico' ? '#C8412C' : h.severidad === 'medio' ? '#B88A1C' : '#5B7034' }}>
+              <div key={h.id} className="border-l-4 pl-6" style={{ borderColor: h.severidad === 'critico' ? '#B02A18' : h.severidad === 'medio' ? '#7F5A00' : '#34691F' }}>
                 <div className="flex flex-wrap items-start justify-between gap-4 mb-3">
                   <div>
                     <div
-                      className="font-mono text-xs text-ink-muted mb-1"
-                      style={{ fontFamily: 'var(--font-mono)' }}
+                      className="text-xs text-ink-muted mb-1"
                     >
                       {h.numero}
                     </div>
                     <h3
                       className="font-display text-xl font-bold text-ink"
-                      style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
                     >
                       {h.titulo}
                     </h3>
@@ -347,10 +311,10 @@ export default function ReportSheet({ caso }: ReportSheetProps) {
                 </div>
 
                 {support && (
-                  <div className="mb-4 border border-rule bg-[#0B0F15]/50 p-3">
+                  <div className="mb-4 border border-rule bg-surface p-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+                        <div className="text-xs text-ink-muted">
                           Sustentación True Audit
                         </div>
                         <div className="mt-1 text-sm text-ink">
@@ -385,8 +349,7 @@ export default function ReportSheet({ caso }: ReportSheetProps) {
                 {h.respuestaBanco && (
                   <div className="mt-4 p-3 bg-olive-soft border border-olive">
                     <div
-                      className="font-mono text-[10px] text-olive uppercase tracking-wider mb-1"
-                      style={{ fontFamily: 'var(--font-mono)' }}
+                      className="text-xs text-olive mb-1"
                     >
                       Respuesta del banco auditado
                     </div>
@@ -445,14 +408,12 @@ function SectionHeader({ num, title }: { num: string; title: string }) {
     <div className="flex items-center gap-4">
       <span
         className="font-display text-5xl font-black text-rule leading-none select-none"
-        style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
       >
         {num}
       </span>
       <div className="h-px flex-1 bg-rule" />
       <h2
         className="font-display text-xl font-bold text-ink"
-        style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
       >
         {title}
       </h2>
@@ -464,8 +425,8 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-3 text-sm">
       <span
-        className="font-mono text-ink-muted min-w-36 shrink-0"
-        style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', paddingTop: '2px' }}
+        className="text-ink-muted min-w-36 shrink-0"
+        style={{ fontSize: '10px', paddingTop: '2px' }}
       >
         {label}
       </span>
@@ -482,12 +443,12 @@ function formatReportDate(value: string) {
 
 function AssuranceMetric({ value, label, detail }: { value: string | number; label: string; detail: string }) {
   return (
-    <div className="border border-rule bg-[#0B0F15]/45 p-4">
-      <div className="font-display text-2xl font-bold text-ink" style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}>
+    <div className="border border-rule bg-surface p-4">
+      <div className="font-display text-2xl font-bold text-ink">
         {value}
       </div>
       <div className="mt-1 text-xs font-medium text-ink">{label}</div>
-      <div className="mt-1 text-[10px] leading-snug text-ink-muted">{detail}</div>
+      <div className="mt-1 text-xs leading-snug text-ink-muted">{detail}</div>
     </div>
   );
 }
@@ -502,8 +463,7 @@ function FindingBlock({ label, text }: { label: string; text: string }) {
   return (
     <div>
       <div
-        className="font-mono text-[10px] text-ink-muted uppercase tracking-wider mb-1"
-        style={{ fontFamily: 'var(--font-mono)' }}
+        className="text-xs text-ink-muted mb-1"
       >
         {label}
       </div>

@@ -9,20 +9,30 @@ permissions:
 jobs:
   probar:
     runs-on: ubuntu-latest
+    services:
+      base:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    env:
+      PRUEBA_PG: postgres://postgres:postgres@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - run: npm run build:demo
       - run: npm run build
       - run: npm run test:e2e
-      - run: npm run build
+      - run: npm run build:demo
         env:
-          BASE_PATH: /true-audit
+          NEXT_PUBLIC_BASE: /true-audit
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

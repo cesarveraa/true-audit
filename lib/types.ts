@@ -44,11 +44,52 @@ export type TipoEvento =
   | 'cierre';
 export type Marco = 'COBIT' | 'COSO' | 'RGSI';
 export type EstadoCaso = 'en-curso' | 'cerrado' | 'pendiente-respuesta';
-export type RolUsuario = 'auditor' | 'auditado' | 'demo';
+export type RolUsuario = 'auditor_lider' | 'auditor' | 'auditado' | 'lector';
 
 export interface UsuarioSesion {
+  id: string;
   nombre: string;
+  correo: string;
+  organizacion: string;
+}
+
+export interface MiembroCaso {
+  uid: string;
+  correo: string;
+  nombre: string;
+  organizacion: string;
   rol: RolUsuario;
+  activo: boolean;
+}
+
+export interface Movimiento {
+  id: string;
+  actorUid: string;
+  actorNombre: string;
+  actorRol: RolUsuario;
+  accion: string;
+  entidad: string;
+  resumen: string;
+  revisionAntes: number;
+  revisionDespues: number;
+  fecha: string;
+}
+
+/** Lo que se muestra de cada expediente en el listado. */
+export interface ResumenCaso {
+  id: string;
+  numero: string;
+  titulo: string;
+  banco: string;
+  periodo: string;
+  estado: EstadoCaso;
+  rol: RolUsuario;
+  auditores: string[];
+  evidencias: number;
+  hallazgos: number;
+  criticos: number;
+  respondidos: number;
+  dias: number;
 }
 
 export interface Auditor {
@@ -93,8 +134,8 @@ export interface ArchivoEvidencia {
   tipoMime: string;
   tamanoBytes: number;
   ultimaModificacion: string;
-  almacenamiento: 'metadata-only' | 'local-demo';
-  dataUrl?: string;
+  /** Con 'guardado', `referencia` es el id del archivo y `hash` lo calculó el servidor. */
+  almacenamiento: 'metadata-only' | 'guardado';
   hash?: string;
   referencia?: string;
 }
@@ -168,7 +209,7 @@ export interface RelationReasoningEntry {
   fecha: string;
   accion: 'creada' | 'justificada' | 'actualizada' | 'validada' | 'requiere-revision';
   detalle: string;
-  usuarioRol?: RolUsuario;
+  usuarioRol?: string;
 }
 
 export interface ConexionTablero {

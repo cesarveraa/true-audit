@@ -8,21 +8,21 @@ interface EvidenceCardProps {
 }
 
 const tipoConfig: Record<TipoEvidencia, { icon: typeof DocIcon; label: string; color: string; bg: string }> = {
-  documento: { icon: DocIcon, label: 'Documento', color: '#6FA8D8', bg: 'rgba(111,168,216,0.11)' },
-  politica: { icon: DocIcon, label: 'Política', color: '#6FA8D8', bg: 'rgba(111,168,216,0.11)' },
-  procedimiento: { icon: DocIcon, label: 'Procedimiento', color: '#6FA8D8', bg: 'rgba(111,168,216,0.11)' },
-  inventario: { icon: TechIcon, label: 'Inventario', color: '#5CB7E8', bg: 'rgba(92,183,232,0.11)' },
-  'evidencia-tecnica': { icon: TechIcon, label: 'Evidencia técnica', color: '#5CB7E8', bg: 'rgba(92,183,232,0.11)' },
-  'registro-sistema': { icon: TechIcon, label: 'Registro de sistema', color: '#5CB7E8', bg: 'rgba(92,183,232,0.11)' },
-  captura: { icon: TechIcon, label: 'Captura', color: '#5CB7E8', bg: 'rgba(92,183,232,0.11)' },
-  fotografia: { icon: TechIcon, label: 'Fotografía', color: '#5CB7E8', bg: 'rgba(92,183,232,0.11)' },
-  entrevista: { icon: InterviewIcon, label: 'Entrevista', color: '#9E80D8', bg: 'rgba(158,128,216,0.11)' },
-  prueba: { icon: TestIcon, label: 'Ficha de prueba', color: '#74C7A6', bg: 'rgba(116,199,166,0.11)' },
-  'ficha-prueba': { icon: TestIcon, label: 'Ficha de prueba', color: '#74C7A6', bg: 'rgba(116,199,166,0.11)' },
-  checklist: { icon: TestIcon, label: 'Checklist', color: '#74C7A6', bg: 'rgba(116,199,166,0.11)' },
-  contrato: { icon: ContractIcon, label: 'Contrato', color: '#D8A437', bg: 'rgba(216,164,55,0.11)' },
-  acta: { icon: ActaIcon, label: 'Acta', color: '#F06A49', bg: 'rgba(240,106,73,0.11)' },
-  'respuesta-auditado': { icon: ActaIcon, label: 'Respuesta auditado', color: '#70C9AC', bg: 'rgba(112,201,172,0.11)' },
+  documento: { icon: DocIcon, label: 'Documento', color: '#285E8C', bg: 'transparent' },
+  politica: { icon: DocIcon, label: 'Política', color: '#285E8C', bg: 'transparent' },
+  procedimiento: { icon: DocIcon, label: 'Procedimiento', color: '#285E8C', bg: 'transparent' },
+  inventario: { icon: TechIcon, label: 'Inventario', color: '#0B6A85', bg: 'transparent' },
+  'evidencia-tecnica': { icon: TechIcon, label: 'Evidencia técnica', color: '#0B6A85', bg: 'transparent' },
+  'registro-sistema': { icon: TechIcon, label: 'Registro de sistema', color: '#0B6A85', bg: 'transparent' },
+  captura: { icon: TechIcon, label: 'Captura', color: '#0B6A85', bg: 'transparent' },
+  fotografia: { icon: TechIcon, label: 'Fotografía', color: '#0B6A85', bg: 'transparent' },
+  entrevista: { icon: InterviewIcon, label: 'Entrevista', color: '#5D449A', bg: 'transparent' },
+  prueba: { icon: TestIcon, label: 'Ficha de prueba', color: '#22705A', bg: 'transparent' },
+  'ficha-prueba': { icon: TestIcon, label: 'Ficha de prueba', color: '#22705A', bg: 'transparent' },
+  checklist: { icon: TestIcon, label: 'Checklist', color: '#22705A', bg: 'transparent' },
+  contrato: { icon: ContractIcon, label: 'Contrato', color: '#7A5A10', bg: 'transparent' },
+  acta: { icon: ActaIcon, label: 'Acta', color: '#B02A18', bg: 'transparent' },
+  'respuesta-auditado': { icon: ActaIcon, label: 'Respuesta auditado', color: '#2B6B45', bg: 'transparent' },
 };
 
 export default function EvidenceCard({ evidencia, onClick, selected = false, className = '' }: EvidenceCardProps) {
@@ -35,7 +35,7 @@ export default function EvidenceCard({ evidencia, onClick, selected = false, cla
       className={`
         w-full border p-4 text-left transition-all
         ${selected
-          ? 'border-signal bg-paper-warm text-ink shadow-[0_0_24px_rgba(216,164,55,0.12)]'
+          ? 'border-signal bg-paper-warm text-ink'
           : `border-rule-strong bg-surface hover:border-ink-muted hover:bg-paper-warm ${className}`
         }
       `}
@@ -52,15 +52,13 @@ export default function EvidenceCard({ evidencia, onClick, selected = false, cla
           <div className="flex items-start justify-between gap-2">
             <span
               className="label-eyebrow"
-              style={{ fontFamily: 'var(--font-mono)' }}
             >
               {evidencia.id}
             </span>
             {evidencia.formato && (
               <span
-                className="shrink-0 border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider"
+                className="shrink-0 border px-1.5 py-0.5 text-xs"
                 style={{
-                  fontFamily: 'var(--font-mono)',
                   color: config.color,
                   borderColor: `${config.color}66`,
                   background: config.bg,
@@ -71,12 +69,11 @@ export default function EvidenceCard({ evidencia, onClick, selected = false, cla
             )}
             {evidencia.archivoAdjunto && (
               <span
-                className="shrink-0 border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider"
+                className="shrink-0 border px-1.5 py-0.5 text-xs"
                 style={{
-                  fontFamily: 'var(--font-mono)',
-                  color: '#74C7A6',
-                  borderColor: 'rgba(116,199,166,0.45)',
-                  background: 'rgba(116,199,166,0.1)',
+                  color: '#22705A',
+                  borderColor: '#22705A',
+                  background: '#D9EFE7',
                 }}
               >
                 Adjunto
@@ -90,8 +87,7 @@ export default function EvidenceCard({ evidencia, onClick, selected = false, cla
             {evidencia.descripcion}
           </div>
           <div
-            className="mt-3 border-t border-rule pt-2 font-mono text-xs text-ink-muted"
-            style={{ fontFamily: 'var(--font-mono)' }}
+            className="mt-3 border-t border-rule pt-2 text-xs text-ink-muted"
           >
             {evidencia.fecha} / {evidencia.fuente}
           </div>

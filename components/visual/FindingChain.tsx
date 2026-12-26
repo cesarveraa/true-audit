@@ -10,11 +10,11 @@ interface FindingChainProps {
 }
 
 const columns = [
-  { key: 'condicion',    label: 'Condición',      icon: 'C', accent: '#4A7BA7', desc: 'Lo observado' },
-  { key: 'causa',        label: 'Causa',           icon: 'A', accent: '#6A5492', desc: 'Por qué ocurre' },
-  { key: 'efecto',       label: 'Efecto / Riesgo', icon: 'E', accent: '#C8412C', desc: 'Impacto potencial' },
-  { key: 'recomendacion',label: 'Recomendación',   icon: 'R', accent: '#5B7034', desc: 'Acción correctiva' },
-  { key: 'respuestaBanco',label: 'Respuesta banco', icon: 'B', accent: '#B88A1C', desc: 'Posición del auditado' },
+  { key: 'condicion',    label: 'Condición',      icon: 'C', accent: '#285E8C', desc: 'Lo observado' },
+  { key: 'causa',        label: 'Causa',           icon: 'A', accent: '#5D449A', desc: 'Por qué ocurre' },
+  { key: 'efecto',       label: 'Efecto / Riesgo', icon: 'E', accent: '#B02A18', desc: 'Impacto potencial' },
+  { key: 'recomendacion',label: 'Recomendación',   icon: 'R', accent: '#34691F', desc: 'Acción correctiva' },
+  { key: 'respuestaBanco',label: 'Respuesta banco', icon: 'B', accent: '#7F5A00', desc: 'Posición del auditado' },
 ] as const;
 
 export default function FindingChain({ hallazgo, caso }: FindingChainProps) {
@@ -31,7 +31,7 @@ export default function FindingChain({ hallazgo, caso }: FindingChainProps) {
       {/* Traceability bar */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 border border-rule bg-paper-warm rounded">
         <div className="flex items-center gap-2">
-          <span className="label-eyebrow" style={{ fontFamily: 'var(--font-mono)' }}>
+          <span className="label-eyebrow">
             Trazabilidad
           </span>
         </div>
@@ -56,7 +56,6 @@ export default function FindingChain({ hallazgo, caso }: FindingChainProps) {
         <div className="border border-rule p-4">
           <div
             className="label-eyebrow mb-3"
-            style={{ fontFamily: 'var(--font-mono)' }}
           >
             Criterios normativos aplicables
           </div>
@@ -76,7 +75,6 @@ export default function FindingChain({ hallazgo, caso }: FindingChainProps) {
         <div className="border border-rule p-4">
           <div
             className="label-eyebrow mb-3"
-            style={{ fontFamily: 'var(--font-mono)' }}
           >
             Evidencias que sustentan el hallazgo
           </div>
@@ -85,12 +83,11 @@ export default function FindingChain({ hallazgo, caso }: FindingChainProps) {
               <div key={ev.id} className="flex items-center gap-2 text-xs">
                 <span
                   className="label-eyebrow shrink-0 text-signal"
-                  style={{ fontFamily: 'var(--font-mono)' }}
                 >
                   {ev.id}
                 </span>
                 <span className="text-ink-soft">{ev.titulo}</span>
-                <span className="ml-auto label-eyebrow shrink-0" style={{ fontFamily: 'var(--font-mono)' }}>
+                <span className="ml-auto label-eyebrow shrink-0">
                   {etiqueta(ev.tipo)}
                 </span>
               </div>
@@ -111,14 +108,13 @@ export default function FindingChain({ hallazgo, caso }: FindingChainProps) {
               key={col.key}
               className={`relative p-4 ${i < 4 ? 'border-r border-rule' : ''}`}
               style={{
-                animationDelay: `${i * 100}ms`,
               }}
             >
               {/* Column header */}
               <div className="flex items-center gap-2 mb-3">
                 <div
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-white font-mono text-[11px] font-bold shrink-0"
-                  style={{ background: col.accent, fontFamily: 'var(--font-mono)' }}
+                  className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0"
+                  style={{ background: col.accent, }}
                 >
                   {col.icon}
                 </div>
@@ -126,7 +122,6 @@ export default function FindingChain({ hallazgo, caso }: FindingChainProps) {
                   <div className="text-xs font-semibold text-ink">{col.label}</div>
                   <div
                     className="label-eyebrow"
-                    style={{ fontFamily: 'var(--font-mono)' }}
                   >
                     {col.desc}
                   </div>
@@ -179,8 +174,7 @@ function TraceChip({ label, color }: { label: string; color: 'blue' | 'amber' | 
 
   return (
     <span
-      className={`label-eyebrow px-2 py-0.5 border font-mono ${colors[color]}`}
-      style={{ fontFamily: 'var(--font-mono)' }}
+      className={`label-eyebrow px-2 py-0.5 border  ${colors[color]}`}
     >
       {label}
     </span>

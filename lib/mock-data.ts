@@ -630,19 +630,3 @@ export const caso2026014: Caso = {
     { id: 'C-029', desde: 'N-H-006', hacia: 'N-R-006', etiqueta: 'responde' },
   ],
 };
-
-export const casosList = [caso2026014];
-
-export function getCasoById(id: string): Caso | undefined {
-  return casosList.find(c => c.id === id);
-}
-
-export function getHallazgoById(casoId: string, hallazgoId: string) {
-  const caso = getCasoById(casoId);
-  return caso?.hallazgos.find(h => h.id === hallazgoId);
-}
-
-export function getEvidenciaById(casoId: string, evidenciaId: string) {
-  const caso = getCasoById(casoId);
-  return caso?.evidencias.find(e => e.id === evidenciaId);
-}

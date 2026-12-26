@@ -180,7 +180,7 @@ export const marcosMeta: MarcoMeta[] = [
     version: 'COBIT 4.1',
     descripcion:
       'Marco de control y gobierno de TI. Aporta el criterio de proceso (dominios Planificar y Organizar y Monitorear y Evaluar) para sustentar hallazgos de control interno informático.',
-    accent: '#6FA8D8',
+    accent: '#285E8C',
   },
   {
     id: 'COSO',
@@ -189,7 +189,7 @@ export const marcosMeta: MarcoMeta[] = [
     version: 'COSO 2013',
     descripcion:
       'Modelo de control interno. Aporta el criterio por componentes: ambiente de control, evaluación de riesgos, actividades de control, información y comunicación, y supervisión.',
-    accent: '#9E80D8',
+    accent: '#5D449A',
   },
   {
     id: 'RGSI',
@@ -198,7 +198,7 @@ export const marcosMeta: MarcoMeta[] = [
     version: 'RGSI',
     descripcion:
       'Reglamento para la gestión de seguridad de la información en entidades financieras. Aporta el criterio normativo por secciones aplicables a los sistemas de información.',
-    accent: '#D8A437',
+    accent: '#7A5A10',
   },
 ];
 

@@ -3,7 +3,9 @@
 import { etiqueta } from '@/lib/etiquetas';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useAuth } from '@/components/auth/AuthProvider';
 import { useCaseData } from '@/components/data/CaseDataProvider';
+import { roleLabel } from '@/lib/auth/permissions';
 import Timeline from '@/components/visual/Timeline';
 import type { TipoEvento } from '@/lib/types';
 import { buildRelationReasoningLog, type RelationReasoningLogItem } from '@/lib/audit-analysis';
@@ -50,6 +52,7 @@ function formatTimelineStamp(value: string) {
 
 export default function TimelineClient() {
   const { caso, updateCaso } = useCaseData();
+  const { canEditAuditWork } = useAuth();
   const [open, setOpen] = useState(false);
   const [tipo, setTipo] = useState<TipoEvento>('revision-auditor');
   const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10));
@@ -89,11 +92,8 @@ export default function TimelineClient() {
       <div className="audit-file-surface mb-6 p-6">
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div>
-            <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-signal" style={{ fontFamily: 'var(--font-mono)' }}>
-              Cronología de investigación
-            </div>
-            <h1 className="font-display text-4xl font-bold text-ink" style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}>
-              {caso.titulo}
+            <h1 className="font-display text-2xl font-bold text-ink">
+              Línea de tiempo
             </h1>
             <p className="mt-3 text-sm text-ink-muted">
               {caso.banco} / {caso.fechaInicio} - hoy / {caso.timeline.length} eventos
@@ -103,16 +103,16 @@ export default function TimelineClient() {
             <HeaderFact label="Último registro" value={ultimoEvento ? formatTimelineStamp(ultimoEvento.fecha) : 'Sin eventos'} />
             <HeaderFact label="Entrevistas" value={String(caso.timeline.filter(e => e.tipo === 'entrevista').length)} />
             <HeaderFact label="Decisiones" value={String(reasoningLog.length)} />
-            <button type="button" onClick={() => setOpen(v => !v)} className="border border-signal/45 bg-signal/10 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-signal">
+            <button type="button" onClick={() => setOpen(v => !v)} disabled={!canEditAuditWork} className="boton boton-lleno">
               {open ? 'Cerrar captura' : 'Nuevo evento'}
             </button>
           </div>
         </div>
       </div>
 
-      {open && (
+      {open && canEditAuditWork && (
         <div className="audit-file-surface mb-6 p-5">
-          <div className="mb-4 font-mono text-[10px] uppercase tracking-[0.15em] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+          <div className="mb-4 text-xs text-ink-muted">
             Registro de evento de auditoría
           </div>
           <div className="grid gap-3 lg:grid-cols-[0.9fr_0.7fr_0.55fr_1.2fr_1.6fr_0.8fr_auto]">
@@ -127,7 +127,7 @@ export default function TimelineClient() {
               <option value="">Sin hallazgo vinculado</option>
               {caso.hallazgos.filter(h => !h.descartado).map(h => <option key={h.id} value={h.id}>{h.numero}</option>)}
             </select>
-            <button type="button" onClick={save} className="border border-signal/45 bg-signal/10 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-signal">
+            <button type="button" onClick={save} className="boton boton-lleno">
               Guardar
             </button>
           </div>
@@ -144,8 +144,8 @@ export default function TimelineClient() {
 
 function HeaderFact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-32 border border-rule bg-[#0B0F15]/70 px-3 py-2">
-      <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+    <div className="min-w-32 border border-rule bg-surface px-3 py-2">
+      <div className="text-xs text-ink-muted">
         {label}
       </div>
       <div className="mt-1 text-sm font-semibold text-ink">{value}</div>
@@ -157,10 +157,7 @@ function ReasoningLogPanel({ entries, caseId }: { entries: RelationReasoningLogI
   return (
     <section className="audit-file-surface overflow-hidden">
       <div className="border-b border-rule px-5 py-4">
-        <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-signal" style={{ fontFamily: 'var(--font-mono)' }}>
-          Bitácora de razonamiento
-        </div>
-        <h2 className="mt-1 font-display text-lg font-semibold text-ink" style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}>
+        <h2 className="mt-1 font-display text-lg font-semibold text-ink">
           Decisiones del tablero
         </h2>
         <p className="mt-2 text-xs leading-relaxed text-ink-muted">
@@ -169,7 +166,7 @@ function ReasoningLogPanel({ entries, caseId }: { entries: RelationReasoningLogI
       </div>
 
       {entries.length === 0 ? (
-        <div className="m-5 border border-rule bg-[#0B0F15]/70 p-4 text-sm text-ink-muted">
+        <div className="m-5 border border-rule bg-surface p-4 text-sm text-ink-muted">
           No hay decisiones de relación registradas. Abre el tablero, selecciona una conexión y guarda una justificación para alimentar esta bitácora.
         </div>
       ) : (
@@ -179,21 +176,21 @@ function ReasoningLogPanel({ entries, caseId }: { entries: RelationReasoningLogI
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <StatusTag label={entry.accion} tone={entry.accion === 'validada' ? 'ok' : entry.accion === 'requiere-revision' ? 'warning' : 'neutral'} />
                 {entry.estado && <StatusTag label={etiqueta(entry.estado)} tone={entry.estado === 'validada' ? 'ok' : entry.estado === 'requiere-revision' ? 'warning' : 'neutral'} />}
-                <span className="font-mono text-[10px] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+                <span className="text-xs text-ink-muted">
                   {formatTimelineStamp(entry.fecha)}
                 </span>
               </div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-signal" style={{ fontFamily: 'var(--font-mono)' }}>
+              <div className="text-xs text-signal">
                 {entry.connection.id} / {entry.relationLabel}
               </div>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">{entry.detalle}</p>
-              <div className="mt-3 grid gap-2 text-[11px] text-ink-muted">
+              <div className="mt-3 grid gap-2 text-xs text-ink-muted">
                 <RelationEndpoint label="Origen" value={entry.sourceLabel} />
                 <RelationEndpoint label="Destino" value={entry.targetLabel} />
               </div>
               {entry.usuarioRol && (
-                <div className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
-                  Rol: {entry.usuarioRol}
+                <div className="mt-2 text-xs text-ink-muted">
+                  Rol: {roleLabel(entry.usuarioRol)}
                 </div>
               )}
             </article>
@@ -218,7 +215,7 @@ function ReasoningLogPanel({ entries, caseId }: { entries: RelationReasoningLogI
 function RelationEndpoint({ label, value }: { label: string; value: string }) {
   return (
     <div className="border-l border-rule pl-3">
-      <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>{label}</span>
+      <span className="text-xs text-ink-muted">{label}</span>
       <span className="ml-2 text-ink-soft">{value}</span>
     </div>
   );
@@ -229,10 +226,10 @@ function StatusTag({ label, tone }: { label: string; tone: 'ok' | 'warning' | 'n
     ? 'border-olive/50 bg-olive/10 text-olive'
     : tone === 'warning'
       ? 'border-amber-signal/50 bg-amber-signal/10 text-amber-signal'
-      : 'border-rule bg-[#0B0F15] text-ink-muted';
+      : 'border-rule bg-surface text-ink-muted';
 
   return (
-    <span className={`inline-flex whitespace-nowrap border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] ${className}`} style={{ fontFamily: 'var(--font-mono)' }}>
+    <span className={`inline-flex whitespace-nowrap border px-2 py-0.5  text-xs   ${className}`}>
       {label}
     </span>
   );

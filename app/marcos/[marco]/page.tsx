@@ -4,7 +4,8 @@ import SiteHeader from '@/components/shell/SiteHeader';
 import CriterioBadge from '@/components/data/CriterioBadge';
 import StatusPill from '@/components/data/StatusPill';
 import { getMarcoMeta, getDominiosByMarco } from '@/lib/frameworks';
-import { casosList } from '@/lib/mock-data';
+import { ES_DEMO } from '@/lib/cliente/modo';
+import { caso2026014 as caso } from '@/lib/mock-data';
 
 interface MarcoPageProps {
   params: Promise<{ marco: string }>;
@@ -27,19 +28,17 @@ export default async function MarcoPage({ params }: MarcoPageProps) {
 
   const dominios = getDominiosByMarco(meta.id);
   const totalCriterios = dominios.reduce((acc, d) => acc + d.criterios.length, 0);
-  const caso = casosList[0];
   const linkedCount = caso.hallazgos.filter(h =>
     h.criterios.some(c => c.startsWith(meta.id)),
   ).length;
 
   return (
-    <div className="audit-shell flex min-h-dvh flex-col bg-paper">
+    <div className="flex min-h-dvh flex-col bg-paper">
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
         <div
           className="mb-8 flex items-center gap-2 text-xs text-ink-muted"
-          style={{ fontFamily: 'var(--font-mono)' }}
         >
           <Link href="/marcos" className="transition-colors hover:text-ink">&larr; Marcos</Link>
           <span>/</span>
@@ -51,13 +50,12 @@ export default async function MarcoPage({ params }: MarcoPageProps) {
             <div className="max-w-2xl">
               <div
                 className="font-display text-5xl font-bold leading-none"
-                style={{ fontFamily: 'var(--font-display)', color: meta.accent, letterSpacing: '0em' }}
+                style={{ color: meta.accent }}
               >
                 {meta.id}
               </div>
               <div
                 className="mt-3 label-eyebrow"
-                style={{ fontFamily: 'var(--font-mono)' }}
               >
                 {meta.version} / Índice normativo del alcance
               </div>
@@ -66,7 +64,7 @@ export default async function MarcoPage({ params }: MarcoPageProps) {
             <div className="flex gap-8">
               <Stat value={totalCriterios} label="Criterios" accent={meta.accent} />
               <Stat value={dominios.length} label={meta.id === 'RGSI' ? 'Secciones' : 'Dominios'} accent={meta.accent} />
-              <Stat value={linkedCount} label="Hallazgos" accent={meta.accent} />
+              {ES_DEMO && <Stat value={linkedCount} label="Hallazgos" accent={meta.accent} />}
             </div>
           </div>
         </section>
@@ -76,11 +74,10 @@ export default async function MarcoPage({ params }: MarcoPageProps) {
             <section key={dominio}>
               <div className="mb-4 flex items-center gap-3">
                 <span className="h-2 w-2" style={{ background: meta.accent }} />
-                <h2 className="text-sm font-semibold uppercase tracking-[0.08em] text-ink">{dominio}</h2>
+                <h2 className="text-sm font-semibold text-ink">{dominio}</h2>
                 <span className="h-px flex-1 bg-rule" />
                 <span
                   className="label-eyebrow"
-                  style={{ fontFamily: 'var(--font-mono)' }}
                 >
                   {criterios.length} {criterios.length === 1 ? 'criterio' : 'criterios'}
                 </span>
@@ -88,7 +85,7 @@ export default async function MarcoPage({ params }: MarcoPageProps) {
 
               <div className="space-y-3">
                 {criterios.map(criterio => {
-                  const hallazgosVinculados = caso.hallazgos.filter(h => h.criterios.includes(criterio.id));
+                  const hallazgosVinculados = ES_DEMO ? caso.hallazgos.filter(h => h.criterios.includes(criterio.id)) : [];
                   return (
                     <article key={criterio.id} className="audit-file-surface p-5">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
@@ -101,7 +98,6 @@ export default async function MarcoPage({ params }: MarcoPageProps) {
                             <div className="mt-4 border-t border-rule pt-3">
                               <div
                                 className="mb-2 label-eyebrow"
-                                style={{ fontFamily: 'var(--font-mono)' }}
                               >
                                 Hallazgos que aplican este criterio
                               </div>
@@ -113,8 +109,7 @@ export default async function MarcoPage({ params }: MarcoPageProps) {
                                     className="group flex items-center gap-3 px-2 py-1.5 text-xs transition-colors hover:bg-paper-warm"
                                   >
                                     <span
-                                      className="w-12 shrink-0 font-mono text-xs text-signal"
-                                      style={{ fontFamily: 'var(--font-mono)' }}
+                                      className="w-12 shrink-0 text-xs text-signal"
                                     >
                                       {h.numero}
                                     </span>
@@ -145,11 +140,11 @@ function Stat({ value, label, accent }: { value: number; label: string; accent: 
     <div>
       <div
         className="font-display text-3xl font-bold"
-        style={{ fontFamily: 'var(--font-display)', color: accent, letterSpacing: '0em' }}
+        style={{ color: accent }}
       >
         {value}
       </div>
-      <div className="mt-0.5 data-label" style={{ fontFamily: 'var(--font-mono)' }}>
+      <div className="mt-0.5 data-label">
         {label}
       </div>
     </div>

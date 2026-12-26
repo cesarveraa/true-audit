@@ -130,7 +130,7 @@ type ResponseFilter = 'todos' | 'pendiente' | 'respondido';
 
 export default function HallazgosPage() {
   const { caso, upsertHallazgo, discardHallazgo } = useCaseData();
-  const { canEditAuditWork, isReadOnlyDemo } = useAuth();
+  const { canEditAuditWork, soloLectura } = useAuth();
   const [draft, setDraft] = useState<FindingDraft | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>('todos');
@@ -199,28 +199,27 @@ export default function HallazgosPage() {
       <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1
-            className="font-display text-3xl font-bold text-ink"
-            style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
+            className="font-display text-2xl font-bold text-ink"
           >
             Hallazgos de auditoría
           </h1>
           <p className="mt-1 text-sm text-ink-soft">
-            {hallazgosActivos.length} activos · {hallazgosActivos.filter(h => h.estadoRespuesta === 'pendiente').length} sin respuesta
+            {hallazgosActivos.length} activos, {hallazgosActivos.filter(h => h.estadoRespuesta === 'pendiente').length} sin respuesta
           </p>
         </div>
         <button
           type="button"
           onClick={startNew}
           disabled={!canEditAuditWork}
-          className="border border-vermilion/50 bg-vermilion/10 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-vermilion disabled:cursor-not-allowed disabled:opacity-45"
+          className="boton boton-lleno"
         >
           Nuevo hallazgo
         </button>
       </div>
 
-      {isReadOnlyDemo && (
-        <div className="mb-4 border border-rule bg-[#0B0F15]/70 p-3 text-xs text-ink-muted">
-          Modo demo: los hallazgos se muestran en solo lectura.
+      {soloLectura && (
+        <div className="mb-4 border border-rule bg-surface p-3 text-xs text-ink-muted">
+          {soloLectura}
         </div>
       )}
 
@@ -236,7 +235,6 @@ export default function HallazgosPage() {
                 ? 'border-signal/50 bg-signal/10 text-ink'
                 : 'border-rule text-ink-muted hover:text-ink'
             }`}
-            style={{ fontFamily: 'var(--font-mono)' }}
           >
             {f === 'todos' ? `Todo (${hallazgosActivos.length})` :
              f === 'critico' ? `Alto (${hallazgosActivos.filter(h => h.severidad === 'critico').length})` :
@@ -255,7 +253,6 @@ export default function HallazgosPage() {
                 ? 'border-signal/50 bg-signal/10 text-ink'
                 : 'border-rule text-ink-muted hover:text-ink'
             }`}
-            style={{ fontFamily: 'var(--font-mono)' }}
           >
             {f === 'todos' ? 'Todas' : f === 'pendiente' ? 'Sin respuesta' : 'Con respuesta'}
           </button>
@@ -267,7 +264,7 @@ export default function HallazgosPage() {
         {/* Left: table/list */}
         <div className="min-h-0 overflow-auto border border-rule">
           <table className="w-full border-collapse text-left text-sm">
-            <thead className="sticky top-0 bg-[#0B0F15]" style={{ fontFamily: 'var(--font-mono)' }}>
+            <thead className="sticky top-0 bg-surface">
               <tr className="label-eyebrow text-ink-muted">
                 <th className="border-b border-rule px-3 py-2.5 font-medium">Código</th>
                 <th className="border-b border-rule px-3 py-2.5 font-medium">Hallazgo</th>
@@ -288,7 +285,7 @@ export default function HallazgosPage() {
                     }`}
                     onClick={() => { setSelectedId(h.id); setDraft(null); }}
                   >
-                    <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-signal" style={{ fontFamily: 'var(--font-mono)' }}>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-xs text-signal">
                       {h.numero}
                     </td>
                     <td className="max-w-64 px-3 py-2.5 text-ink">
@@ -337,7 +334,7 @@ export default function HallazgosPage() {
             <div className="flex h-full items-center justify-center border border-dashed border-rule p-8 text-center">
               <div>
                 <div className="text-sm text-ink-muted">Selecciona un hallazgo de la lista</div>
-                <div className="mt-2 text-xs text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+                <div className="mt-2 text-xs text-ink-muted">
                   o crea uno nuevo para ver su ficha completa
                 </div>
               </div>
@@ -384,12 +381,11 @@ function FindingDetail({
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <div className="mb-1 flex items-center gap-2">
-            <span className="font-mono text-xs text-signal" style={{ fontFamily: 'var(--font-mono)' }}>{hallazgo.numero}</span>
-            <span className="font-mono text-xs text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>{hallazgo.fechaEmision}</span>
+            <span className="text-xs text-signal">{hallazgo.numero}</span>
+            <span className="text-xs text-ink-muted">{hallazgo.fechaEmision}</span>
           </div>
           <h2
             className="font-display text-lg font-bold text-ink"
-            style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
           >
             {hallazgo.titulo}
           </h2>
@@ -401,9 +397,9 @@ function FindingDetail({
       </div>
 
       <div className="space-y-4">
-        <div className="border border-rule bg-[#0B0F15]/70 p-3">
+        <div className="border border-rule bg-surface p-3">
           <div className="mb-2 flex items-center justify-between gap-3">
-            <div className="label-eyebrow" style={{ fontFamily: 'var(--font-mono)' }}>
+            <div className="label-eyebrow">
               Sustentación del hallazgo
             </div>
             <SupportBadge score={support.score} status={support.status} />
@@ -429,14 +425,14 @@ function FindingDetail({
           { label: 'Recomendación', text: hallazgo.recomendacion },
         ].map(({ label, text }) => text && (
           <div key={label} className="border-t border-rule pt-3">
-            <div className="mb-1 label-field" style={{ fontFamily: 'var(--font-mono)' }}>{label}</div>
+            <div className="mb-1 label-field">{label}</div>
             <p className="text-sm leading-relaxed text-ink-soft">{text}</p>
           </div>
         ))}
 
         {criterios.length > 0 && (
           <div className="border-t border-rule pt-3">
-            <div className="mb-2 label-eyebrow" style={{ fontFamily: 'var(--font-mono)' }}>Criterios normativos</div>
+            <div className="mb-2 label-eyebrow">Criterios normativos</div>
             <div className="flex flex-wrap gap-1.5">
               {criterios.map(c => <CriterioBadge key={c.id} codigo={c.codigo} marco={c.marco} size="sm" />)}
             </div>
@@ -445,11 +441,11 @@ function FindingDetail({
 
         {evidenciasVinculadas.length > 0 && (
           <div className="border-t border-rule pt-3">
-            <div className="mb-2 label-eyebrow" style={{ fontFamily: 'var(--font-mono)' }}>Evidencias vinculadas ({evidenciasVinculadas.length})</div>
+            <div className="mb-2 label-eyebrow">Evidencias vinculadas ({evidenciasVinculadas.length})</div>
             <div className="space-y-1">
               {evidenciasVinculadas.map(e => e && (
                 <div key={e.id} className="flex items-center gap-2 text-xs text-ink-muted">
-                  <span className="font-mono text-xs text-signal" style={{ fontFamily: 'var(--font-mono)' }}>{e.id}</span>
+                  <span className="text-xs text-signal">{e.id}</span>
                   <span className="truncate">{e.titulo}</span>
                 </div>
               ))}
@@ -459,12 +455,12 @@ function FindingDetail({
 
         {respuestas.length > 0 && (
           <div className="border-t border-rule pt-3">
-            <div className="mb-2 label-eyebrow" style={{ fontFamily: 'var(--font-mono)' }}>Respuesta del auditado</div>
+            <div className="mb-2 label-eyebrow">Respuesta del auditado</div>
             {respuestas.map((r, i) => (
-              <div key={i} className="border border-rule bg-[#0B0F15]/70 p-3 text-sm">
+              <div key={i} className="border border-rule bg-surface p-3 text-sm">
                 <div className="mb-1 flex items-center gap-2">
-                  <span className="font-mono text-xs text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>{r.fecha}</span>
-                  <span className="border border-rule px-1.5 py-0.5 label-eyebrow" style={{ fontFamily: 'var(--font-mono)' }}>{etiqueta(r.postura)}</span>
+                  <span className="text-xs text-ink-muted">{r.fecha}</span>
+                  <span className="border border-rule px-1.5 py-0.5 label-eyebrow">{etiqueta(r.postura)}</span>
                 </div>
                 <p className="text-xs leading-relaxed text-ink-soft">{r.argumento}</p>
               </div>
@@ -476,7 +472,7 @@ function FindingDetail({
       <div className="mt-5 flex flex-wrap gap-2 border-t border-rule pt-4">
         <Link
           href={`/casos/${caso.id}/hallazgos/defensa?id=${hallazgo.id}`}
-          className="border border-signal/45 bg-signal/10 px-3 py-1.5 text-xs text-signal hover:border-signal hover:text-ink"
+          className="boton"
         >
           Vista defensa
         </Link>
@@ -579,11 +575,11 @@ function FindingForm({
 
   return (
     <div className="audit-file-surface p-5">
-      <div className="mb-1 label-eyebrow text-vermilion" style={{ fontFamily: 'var(--font-mono)' }}>
+      <div className="mb-1 label-eyebrow text-vermilion">
         {draft.id ? `Editar ${draft.numero}` : 'Nuevo hallazgo'}
       </div>
       <div className="mb-4 flex items-start justify-between gap-3">
-        <h2 className="font-display text-lg font-bold text-ink" style={{ fontFamily: 'var(--font-display)' }}>
+        <h2 className="font-display text-lg font-bold text-ink">
           Ficha de hallazgo
         </h2>
         <StatusPill status={severidad} size="sm" />
@@ -613,8 +609,8 @@ function FindingForm({
           <input value={draft.titulo} onChange={e => update('titulo', e.target.value)} className="field-input" />
         </Field>
 
-        <div className="border border-rule bg-[#0B0F15]/70 p-3">
-          <div className="mb-2 label-eyebrow text-signal" style={{ fontFamily: 'var(--font-mono)' }}>
+        <div className="border border-rule bg-surface p-3">
+          <div className="mb-2 label-eyebrow text-signal">
             Constructor asistido de hallazgos
           </div>
           <Field label="Describe lo observado">
@@ -633,7 +629,7 @@ function FindingForm({
               type="button"
               onClick={runAssistant}
               disabled={!draft.descripcionInicial.trim()}
-              className="border border-signal/45 bg-signal/10 px-3 py-2 text-xs font-semibold text-signal hover:border-signal disabled:cursor-not-allowed disabled:opacity-45"
+              className="boton"
             >
               Generar borrador
             </button>
@@ -646,9 +642,9 @@ function FindingForm({
                 const accepted = draft.acceptedSuggestions.includes(key);
                 const discarded = draft.discardedSuggestions.includes(key);
                 return (
-                  <div key={key} className={`border p-3 ${accepted ? 'border-olive/45 bg-olive/5' : discarded ? 'border-rule opacity-55' : 'border-rule bg-[#101721]'}`}>
+                  <div key={key} className={`border p-3 ${accepted ? 'border-olive/45 bg-olive/5' : discarded ? 'border-rule opacity-55' : 'border-rule bg-surface'}`}>
                     <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                      <div className="label-eyebrow" style={{ fontFamily: 'var(--font-mono)' }}>
+                      <div className="label-eyebrow">
                         {suggestionItem.label} / {suggestionItem.confidence}%
                       </div>
                       <div className="flex gap-2">
@@ -661,7 +657,7 @@ function FindingForm({
                       </div>
                     </div>
                     <SuggestionValue value={suggestionItem.value} />
-                    <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">{suggestionItem.reason}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-muted">{suggestionItem.reason}</p>
                   </div>
                 );
               })}
@@ -694,11 +690,11 @@ function FindingForm({
           <Field label="Impacto">
             <input type="number" min="1" max="5" value={draft.impacto} onChange={e => update('impacto', Number(e.target.value))} className="field-input" />
           </Field>
-          <div className="border border-rule bg-[#0B0F15]/70 p-3">
-            <div className="mb-1 label-field" style={{ fontFamily: 'var(--font-mono)' }}>
+          <div className="border border-rule bg-surface p-3">
+            <div className="mb-1 label-field">
               Riesgo
             </div>
-            <div className="font-mono text-xs text-ink" style={{ fontFamily: 'var(--font-mono)' }}>
+            <div className="text-xs text-ink">
               {riskScore} / {riskLevel.toUpperCase()}
             </div>
           </div>
@@ -723,7 +719,7 @@ function FindingForm({
 
         {draftMissing.length > 0 && (
           <div className="border border-amber-signal/35 bg-amber-signal/5 p-3">
-            <div className="mb-2 label-eyebrow text-amber-signal" style={{ fontFamily: 'var(--font-mono)' }}>
+            <div className="mb-2 label-eyebrow text-amber-signal">
               Pendiente para sustentación
             </div>
             <div className="flex flex-wrap gap-2">
@@ -740,7 +736,7 @@ function FindingForm({
           {evidencias.map(e => (
             <label key={e.id} className="check-row">
               <input type="checkbox" checked={draft.evidencias.includes(e.id)} onChange={() => toggle('evidencias', e.id)} />
-              <span className="font-mono text-signal" style={{ fontFamily: 'var(--font-mono)' }}>{e.id}</span>
+              <span className="text-signal">{e.id}</span>
               <span>{e.titulo}</span>
             </label>
           ))}
@@ -750,13 +746,13 @@ function FindingForm({
           {todosLosCriterios.map(c => (
             <label key={c.id} className="check-row">
               <input type="checkbox" checked={draft.criterios.includes(c.id)} onChange={() => toggle('criterios', c.id)} />
-              <span className="font-mono text-signal" style={{ fontFamily: 'var(--font-mono)' }}>{c.marco} {c.codigo}</span>
+              <span className="text-signal">{c.marco} {c.codigo}</span>
               <span>{c.nombre}</span>
             </label>
           ))}
         </Checklist>
 
-        <label className="flex items-center gap-2 border border-rule bg-[#0B0F15]/70 px-3 py-2 text-xs text-ink-muted">
+        <label className="flex items-center gap-2 border border-rule bg-surface px-3 py-2 text-xs text-ink-muted">
           <input type="checkbox" checked={draft.addToBoard} onChange={e => update('addToBoard', e.target.checked)} />
           Agregar o mantener como nodo en el tablero visual
         </label>
@@ -765,7 +761,7 @@ function FindingForm({
           <button type="button" onClick={onCancel} className="border border-rule px-4 py-2 text-sm text-ink-muted hover:text-ink">
             Cancelar
           </button>
-          <button type="button" onClick={onSave} className="border border-vermilion/55 bg-vermilion/15 px-4 py-2 text-sm font-semibold text-ink hover:border-vermilion">
+          <button type="button" onClick={onSave} className="boton">
             Guardar hallazgo
           </button>
         </div>
@@ -777,7 +773,7 @@ function FindingForm({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <div className="mb-1 label-field" style={{ fontFamily: 'var(--font-mono)' }}>
+      <div className="mb-1 label-field">
         {label}
       </div>
       {children}
@@ -788,8 +784,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function SupportBadge({ score, status }: { score: number; status: FindingSupportStatus }) {
   return (
     <span
-      className={`inline-flex whitespace-nowrap border px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.06em] ${supportClasses[status]}`}
-      style={{ fontFamily: 'var(--font-mono)' }}
+      className={`inline-flex whitespace-nowrap border px-2 py-0.5  text-xs   ${supportClasses[status]}`}
       title={`Sustentación ${score}% - ${supportStatusLabel(status)}`}
     >
       {score}% {supportStatusLabel(status)}
@@ -802,7 +797,7 @@ function SuggestionValue({ value }: { value: string | number | string[] }) {
     return (
       <div className="flex flex-wrap gap-1.5">
         {value.map(item => (
-          <span key={item} className="border border-rule px-2 py-0.5 font-mono text-xs text-signal" style={{ fontFamily: 'var(--font-mono)' }}>
+          <span key={item} className="border border-rule px-2 py-0.5 text-xs text-signal">
             {item}
           </span>
         ))}
@@ -814,8 +809,8 @@ function SuggestionValue({ value }: { value: string | number | string[] }) {
 
 function Checklist({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="border border-rule bg-[#0B0F15]/70 p-3">
-      <div className="mb-2 label-eyebrow" style={{ fontFamily: 'var(--font-mono)' }}>
+    <div className="border border-rule bg-surface p-3">
+      <div className="mb-2 label-eyebrow">
         {title}
       </div>
       <div className="max-h-44 space-y-1 overflow-auto pr-1">

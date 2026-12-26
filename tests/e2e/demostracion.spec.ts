@@ -8,13 +8,17 @@ const routes = [
   '/casos/2026-014/hallazgos/ficha?id=H-001',
   '/casos/2026-014/hallazgos/defensa?id=H-001',
   '/casos/2026-014/tablero',
+  '/casos/2026-014/matriz',
   '/casos/2026-014/kanban',
   '/casos/2026-014/timeline',
   '/casos/2026-014/aseguramiento',
   '/casos/2026-014/marcos',
   '/casos/2026-014/informe',
+  '/casos/2026-014/usuarios',
+  '/casos/2026-014/movimientos',
   '/marcos',
   '/marcos/cobit',
+  '/cuenta',
 ];
 
 const responsiveRoutes = ['/', '/casos', ...routes];
@@ -24,15 +28,10 @@ const responsiveViewports = [
   { width: 768, height: 1024 },
 ];
 
-test.beforeEach(async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => window.localStorage.clear());
-});
-
 async function gotoReady(page: Page, route: string) {
   await page.goto(route);
   if (route.startsWith('/casos/2026-014')) {
-    await expect(page.getByRole('button', { name: 'Restaurar demo original' })).toBeEnabled();
+    await expect(page.getByTestId('guardado')).toBeVisible({ timeout: 15_000 });
   }
 }
 
@@ -99,35 +98,34 @@ for (const viewport of responsiveViewports) test(`las pantallas entran a ${viewp
   expect(consoleErrors).toEqual([]);
 });
 
-test('portada mobile no superpone hero ni tarjetas', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('la portada deja armar un hallazgo y la matriz se escribe sola', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Auditoría de sistemas con trazabilidad total' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dibuja la auditoría y entrega el informe' })).toBeVisible();
+  const matriz = page.getByRole('region', { name: 'Matriz de hallazgos del ejemplo' });
+  await expect(matriz.getByText('COBIT PO2')).toHaveCount(0);
 
-  const health = await page.evaluate(() => {
-    const h1 = document.querySelector('h1')?.getBoundingClientRect();
-    const firstCard = document.querySelector('article')?.getBoundingClientRect();
-    const overflowing = [...document.body.querySelectorAll('*')]
-      .filter(element => {
-        const rect = element.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0 && (rect.left < -2 || rect.right > window.innerWidth + 2);
-      })
-      .map(element => element.tagName.toLowerCase());
+  // Arrastrar desde el borde del hallazgo hasta el criterio.
+  const hallazgo = page.locator('[data-nodo="M-H-002"]');
+  await hallazgo.hover();
+  const [puerto, criterio] = [await hallazgo.locator('[data-puerto]').last().boundingBox(), await page.locator('[data-nodo="M-COBIT-PO2"]').boundingBox()];
+  await page.mouse.move(puerto!.x + puerto!.width / 2, puerto!.y + puerto!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(criterio!.x + criterio!.width / 2, criterio!.y + criterio!.height / 2, { steps: 10 });
+  await page.mouse.up();
+  await expect(matriz.getByText('COBIT PO2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Une el hallazgo con el criterio COBIT PO2' })).toBeDisabled();
 
-    return {
-      overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2,
-      articleCount: document.querySelectorAll('article').length,
-      firstCardBelowHero: Boolean(h1 && firstCard && firstCard.top > h1.bottom),
-      h1InsideViewport: Boolean(h1 && h1.left >= 0 && h1.right <= window.innerWidth),
-      overflowing,
-    };
-  });
+  await page.getByRole('button', { name: 'Probabilidad 4, impacto 5: Extremo' }).click();
+  await expect(matriz.getByText('Extremo')).toBeVisible();
+  await page.getByRole('button', { name: 'Reiniciar' }).click();
+  await expect(matriz.getByText('Medio')).toBeVisible();
+});
 
-  expect(health.overflowX).toBe(false);
-  expect(health.articleCount).toBe(6);
-  expect(health.firstCardBelowHero).toBe(true);
-  expect(health.h1InsideViewport).toBe(true);
-  expect(health.overflowing).toEqual([]);
+test('la portada descarga la matriz de ejemplo', async ({ page }) => {
+  await page.goto('/');
+  const descarga = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Descargar en Excel' }).click();
+  expect((await descarga).suggestedFilename()).toBe('matriz-cobit-2026-014.xlsx');
 });
 
 test('flujo MVP permite crear evidencia y hallazgo en modo auditor', async ({ page }) => {
@@ -159,10 +157,10 @@ test('flujo MVP permite crear evidencia y hallazgo en modo auditor', async ({ pa
   expect(await page.getByText('Riesgo alto').count()).toBeGreaterThan(0);
 });
 
-test('rol auditado registra respuesta y modo demo bloquea edición', async ({ page }) => {
+test('rol auditado registra respuesta y el lector no edita', async ({ page }) => {
   await gotoReady(page, '/casos/2026-014/hallazgos/ficha?id=H-001');
-  await page.getByLabel('Seleccionar rol de sesión').selectOption('auditado');
-  await expect(page.getByLabel('Seleccionar rol de sesión')).toHaveValue('auditado');
+  await page.getByLabel('Seleccionar rol de sesión').selectOption('banco@example.com');
+  await expect(page.getByLabel('Seleccionar rol de sesión')).toHaveValue('banco@example.com');
   await page.getByRole('button', { name: 'Registrar respuesta del auditado' }).click();
   await page.getByLabel('Argumento del banco').fill('El banco acepta parcialmente el hallazgo y presenta un plan de prueba integral.');
   await expect(page.getByLabel('Comentario del auditor')).toBeDisabled();
@@ -171,7 +169,7 @@ test('rol auditado registra respuesta y modo demo bloquea edición', async ({ pa
   await expect(page.getByText('Acepta en parte')).toBeVisible();
   await expect(page.getByText('Auditor: Pendiente')).toBeVisible();
 
-  await page.getByLabel('Seleccionar rol de sesión').selectOption('demo');
+  await page.getByLabel('Seleccionar rol de sesión').selectOption('lector@example.com');
   await gotoReady(page, '/casos/2026-014/hallazgos');
   await expect(page.getByRole('button', { name: 'Nuevo hallazgo' })).toBeDisabled();
 });
@@ -190,12 +188,8 @@ test('tablero e informe exponen trazabilidad y exportación', async ({ page }) =
   await expect(page.getByText('Trazabilidad textual')).toBeVisible();
 
   await gotoReady(page, '/casos/2026-014/tablero');
-  await expect(page.locator('.forensic-board')).toHaveCount(1);
-  await expect(page.getByText('Tablero forense')).toBeVisible();
   expect(await page.locator('.board-node').count()).toBeGreaterThan(5);
-
-  const boardBackground = await page.locator('.forensic-board').evaluate(element => getComputedStyle(element).backgroundColor);
-  expect(boardBackground).not.toBe('rgb(255, 255, 255)');
+  await expect(page.getByRole('region', { name: 'Matriz en vivo' })).toBeVisible();
 
   await gotoReady(page, '/casos/2026-014/informe');
   await expect(page.getByRole('button', { name: 'Descargar informe PDF' })).toBeVisible();
@@ -207,30 +201,57 @@ test('tablero e informe exponen trazabilidad y exportación', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Conclusiones' })).toBeVisible();
 });
 
-test('tablero permite crear nodos y conectar con relación guiada', async ({ page }) => {
+test('una pieza nueva entra al expediente, a la matriz y se une con su justificación', async ({ page }) => {
   await gotoReady(page, '/casos/2026-014/tablero');
-  await page.getByRole('button', { name: 'Restaurar demo original' }).click();
-  await page.getByRole('button', { name: 'Crear figura' }).click();
-  await page.getByTestId('case-board-canvas').click({ position: { x: 800, y: 300 } });
-  await page.getByLabel('Título de nodo').fill('Nodo de prueba E2E');
-  await page.getByLabel('Código de nodo').fill('E2E-001');
-  await page.getByRole('button', { name: 'Crear nodo' }).click();
-  await expect(page.getByTestId('case-board-canvas').getByText('Nodo de prueba E2E')).toBeVisible();
+  const lienzo = page.getByTestId('case-board-canvas');
+  await page.getByRole('button', { name: 'Agregar hallazgo' }).dragTo(lienzo, { targetPosition: { x: 420, y: 60 } });
+  await page.getByLabel('Título de la pieza').fill('Hallazgo de prueba');
+  const nuevo = page.locator('.board-node').filter({ hasText: 'H-007' });
+  await expect(nuevo).toContainText('Hallazgo de');
+  const fila = page.getByRole('region', { name: 'Matriz en vivo' }).locator('[data-hallazgo="H-007"]');
+  await expect(fila.getByLabel('Título de H-007')).toHaveValue('Hallazgo de prueba');
 
-  await page.getByLabel('Seleccionar tipo de relación').selectOption('mitiga');
+  // Lo que se escribe en la matriz se ve en las propiedades, y al revés.
+  await fila.getByLabel('Causa de H-007').fill('Nadie revisa la lista.');
+  await expect(page.getByLabel('Causa', { exact: true })).toHaveValue('Nadie revisa la lista.');
+  await page.getByRole('button', { name: 'Probabilidad 5, impacto 5: Extremo' }).click();
+  await expect(fila.getByText('Extremo')).toBeVisible();
+
   await page.getByRole('button', { name: 'Conectar' }).click();
-  await page.locator('.board-node').filter({ hasText: 'Nodo de prueba E2E' }).click();
-  await page.locator('.board-node').filter({ hasText: 'H-001' }).click({ force: true });
-  await expect(page.getByTestId('case-board-canvas').getByText('MITIGA')).toBeVisible();
+  await page.locator('[data-nodo="N-EVD-003"]').click();
+  await nuevo.click();
+  await expect(page.getByLabel('Tipo de relación')).toHaveValue('respalda');
+  await page.getByLabel('Tipo de relación').selectOption('mitiga');
   await page.getByLabel('Justificación de relación').fill('Esta relación documenta una decisión de prueba para la bitácora del tablero.');
   await page.getByLabel('Estado de relación').selectOption('validada');
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Bitácora de razonamiento')).toBeVisible();
-  await expect(page.locator('p').filter({ hasText: 'decisión de prueba' })).toBeVisible();
+  await expect(page.getByTestId('guardado')).toHaveText(/Guardado/);
 
   await gotoReady(page, '/casos/2026-014/timeline');
-  await expect(page.getByText('Decisiones del tablero')).toBeVisible();
   await expect(page.locator('article').filter({ hasText: 'decisión de prueba' })).toBeVisible();
+  await gotoReady(page, '/casos/2026-014/hallazgos/ficha?id=H-007');
+  await expect(page.getByText('EVD-003').first()).toBeVisible();
+});
+
+test('un problema lleva a su pieza, y quitarla del diagrama no borra el registro', async ({ page }) => {
+  await gotoReady(page, '/casos/2026-014/tablero');
+  await page.getByRole('button', { name: /H-003 no tiene respuesta/ }).click();
+  await expect(page.getByLabel('Título de la pieza')).toHaveValue(/Contrato cloud/);
+  await page.getByRole('button', { name: 'Quitar del diagrama' }).click();
+  await expect(page.locator('[data-nodo="N-H-003"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Poner H-003 en el diagrama' }).click();
+  await expect(page.locator('.board-node').filter({ hasText: 'H-003' })).toHaveCount(1);
+  await expect(page.getByText(/Vínculos \([1-9]/)).toBeVisible(); // vuelve con sus líneas
+});
+
+test('el lector ve el modelo y la matriz sin poder cambiarlos', async ({ page }) => {
+  await gotoReady(page, '/casos/2026-014/matriz');
+  await page.getByLabel('Seleccionar rol de sesión').selectOption('lector@example.com');
+  await expect(page.getByRole('button', { name: 'Agregar hallazgo' })).toHaveCount(0);
+  await expect(page.getByLabel('Condición de H-001')).toHaveAttribute('readonly');
+  await gotoReady(page, '/casos/2026-014/tablero');
+  await expect(page.getByRole('button', { name: 'Conectar' })).toHaveCount(0);
 });
 
 test('kanban cambia estado al mover tarjeta de hallazgo', async ({ page }) => {
@@ -261,6 +282,12 @@ test('informe descarga PDFs y matriz Excel', async ({ page }) => {
   await page.getByRole('button', { name: 'Descargar fichas PDF' }).click();
   expect((await fichasDownload).suggestedFilename()).toMatch(/fichas-hallazgo-2026-014\.pdf$/);
 
+  for (const [boton, archivo] of [['Descargar informe Word', 'informe-2026-014.docx'], ['Descargar ficha del equipo', 'ficha-equipo-2026-014.docx']]) {
+    const descarga = page.waitForEvent('download');
+    await page.getByRole('button', { name: boton }).click();
+    expect((await descarga).suggestedFilename()).toBe(archivo);
+  }
+
   const matrizDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Exportar matriz Excel' }).click();
   expect((await matrizDownload).suggestedFilename()).toMatch(/matriz-cobit-2026-014\.xlsx$/);
@@ -273,12 +300,40 @@ test('un hallazgo nuevo sigue ahí al recargar y tiene su propia ficha', async (
   await page.getByRole('button', { name: 'Guardar hallazgo' }).click();
   await expect(page.getByText('Respaldos sin prueba de lectura').first()).toBeVisible();
 
+  await expect(page.getByTestId('guardado')).toHaveText(/Guardado/);
   await page.reload();
   await expect(page.getByText('Respaldos sin prueba de lectura').first()).toBeVisible();
-  const id = await page.evaluate(() => {
-    const caso = JSON.parse(localStorage.getItem('true-audit:case:2026-014') ?? '{}');
-    return caso.hallazgos.at(-1).id as string;
-  });
-  await gotoReady(page, `/casos/2026-014/hallazgos/ficha?id=${id}`);
+  await gotoReady(page, '/casos/2026-014/hallazgos/ficha?id=H-007');
   await expect(page.getByRole('heading', { name: 'Respaldos sin prueba de lectura' })).toBeVisible();
+
+  await gotoReady(page, '/casos/2026-014');
+  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Restaurar demo original' }).click()]);
+  await gotoReady(page, '/casos/2026-014/hallazgos');
+  await expect(page.getByText('Respaldos sin prueba de lectura')).toHaveCount(0);
+});
+
+test('un expediente nuevo empieza vacío, y todas sus pantallas abren', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('pageerror', e => errores.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errores.push(`${page.url()}: ${m.text()}`); });
+  await page.goto('/casos');
+  await page.getByRole('button', { name: 'Nuevo expediente' }).click();
+  await page.getByLabel('Título de la auditoría').fill('Auditoría de contraseñas');
+  await page.getByLabel('Entidad auditada').fill('Cooperativa Inventada');
+  await page.getByLabel('Periodo').fill('Q3 2026');
+  await page.getByRole('button', { name: 'Abrir expediente' }).click();
+  await expect(page.getByRole('heading', { name: 'Auditoría de contraseñas' })).toBeVisible();
+  await expect(page).toHaveURL(/\/casos\/2026-015/);
+
+  for (const route of routes.filter(r => r.startsWith('/casos/2026-014'))) {
+    await gotoReady(page, route.replace('2026-014', '2026-015'));
+    expect(await page.locator('body').innerText(), route).not.toMatch(/NaN|undefined|Infinity|Invalid Date/);
+  }
+  await page.goto('/casos/2026-015/informe');
+  for (const nombre of ['Descargar informe PDF', 'Exportar matriz Excel']) {
+    const descarga = page.waitForEvent('download');
+    await page.getByRole('button', { name: nombre }).click();
+    await descarga;
+  }
+  expect(errores).toEqual([]);
 });

@@ -4,6 +4,7 @@ import { etiqueta } from '@/lib/etiquetas';
 import { DndContext, type DragEndEvent, PointerSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useMemo } from 'react';
+import { useAuth } from '@/components/auth/AuthProvider';
 import { useCaseData } from '@/components/data/CaseDataProvider';
 import {
   buildKanbanItems,
@@ -15,18 +16,22 @@ import {
 } from '@/lib/kanban';
 
 const columnTone: Record<KanbanColumnId, string> = {
-  'entrada-documental': '#6FA8D8',
-  'en-revision': '#D8AD4C',
-  observado: '#F06A49',
-  'pendiente-respuesta': '#C8951A',
-  respondido: '#70C9AC',
-  'cerrado-descartado': '#6F7C91',
+  'entrada-documental': '#285E8C',
+  'en-revision': '#7F5A00',
+  observado: '#B02A18',
+  'pendiente-respuesta': '#7F5A00',
+  respondido: '#2B6B45',
+  'cerrado-descartado': '#56636F',
 };
 
 export default function KanbanClient() {
   const { caso, updateEvidenciaStatus, updateHallazgoStatus } = useCaseData();
+  const { canEditAuditWork } = useAuth();
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
-  const items = useMemo(() => buildKanbanItems(caso), [caso]);
+  const items = useMemo(
+    () => buildKanbanItems(caso).map(item => canEditAuditWork ? item : { ...item, locked: true }),
+    [caso, canEditAuditWork],
+  );
 
   const handleDragEnd = (event: DragEndEvent) => {
     const item = items.find(current => current.id === event.active.id);
@@ -42,20 +47,13 @@ export default function KanbanClient() {
   };
 
   return (
-    <div className="min-h-full bg-[#0B0F15] p-6">
+    <div className="min-h-full p-6">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div
-            className="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-signal"
-            style={{ fontFamily: 'var(--font-mono)' }}
-          >
-            Control operativo del expediente
-          </div>
           <h1
-            className="font-display text-4xl font-bold text-ink"
-            style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
+            className="font-display text-2xl font-bold text-ink"
           >
-            Kanban del caso / {caso.numero}
+            Kanban
           </h1>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-muted">
             Organiza documentos, evidencias, hallazgos y respuestas del auditado por estado de trabajo. Las respuestas son tarjetas de referencia y no alteran la postura del auditado al arrastrar.
@@ -90,9 +88,9 @@ export default function KanbanClient() {
 
 function HeaderMetric({ label, value }: { label: string; value: number }) {
   return (
-    <div className="min-w-24 border border-rule bg-[#101721] px-3 py-2 text-right">
-      <div className="font-mono text-sm font-bold text-ink" style={{ fontFamily: 'var(--font-mono)' }}>{value}</div>
-      <div className="font-mono text-[8px] uppercase tracking-[0.14em] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>{label}</div>
+    <div className="min-w-24 border border-rule bg-surface px-3 py-2 text-right">
+      <div className="text-sm font-bold text-ink">{value}</div>
+      <div className="text-xs text-ink-muted">{label}</div>
     </div>
   );
 }
@@ -114,10 +112,10 @@ function KanbanColumnView({
   return (
     <section
       ref={setNodeRef}
-      className="flex min-h-[620px] min-w-[220px] flex-col border bg-[#101721]/86"
+      className="flex min-h-[620px] min-w-[220px] flex-col border bg-surface"
       style={{
-        borderColor: isOver ? accent : 'rgba(48,56,71,0.86)',
-        boxShadow: isOver ? `0 0 0 1px ${accent}66, 0 18px 40px rgba(0,0,0,0.28)` : 'none',
+        borderColor: isOver ? accent : 'var(--color-rule)',
+        boxShadow: isOver ? `0 0 0 1px ${accent}` : 'none',
       }}
       data-testid={`kanban-column-${columnId}`}
     >
@@ -125,11 +123,11 @@ function KanbanColumnView({
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-ink">{label}</h2>
-            <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-muted">{caption}</p>
+            <p className="mt-1 line-clamp-2 text-xs leading-snug text-ink-muted">{caption}</p>
           </div>
           <span
-            className="border px-2 py-1 font-mono text-[9px] font-semibold"
-            style={{ borderColor: accent, color: accent, fontFamily: 'var(--font-mono)' }}
+            className="border px-2 py-1 text-xs font-semibold"
+            style={{ borderColor: accent, color: accent, }}
           >
             {items.length}
           </span>
@@ -158,17 +156,17 @@ function KanbanCard({ item }: { item: KanbanItem }) {
     data: { refId: item.refId, tipo: item.tipo },
   });
   const accent = item.tipo === 'hallazgo'
-    ? '#F06A49'
+    ? '#B02A18'
     : item.tipo === 'respuesta'
-      ? '#70C9AC'
-      : '#6FA8D8';
+      ? '#2B6B45'
+      : '#285E8C';
 
   return (
     <article
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className="border bg-[#0B0F15]/95 p-3 shadow-[0_12px_26px_rgba(0,0,0,0.24)] transition-opacity"
+      className="border bg-surface p-3 transition-opacity"
       style={{
         borderColor: `${accent}66`,
         opacity: isDragging ? 0.45 : 1,
@@ -180,15 +178,15 @@ function KanbanCard({ item }: { item: KanbanItem }) {
       <div className="mb-2 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div
-            className="font-mono text-[9px] uppercase tracking-[0.12em]"
-            style={{ color: accent, fontFamily: 'var(--font-mono)' }}
+            className="text-xs"
+            style={{ color: accent, }}
           >
             {item.refId} / {etiqueta(item.tipo)}
           </div>
           <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-ink">{item.titulo}</h3>
         </div>
-        {item.locked && (
-          <span className="border border-rule px-1.5 py-1 font-mono text-[8px] uppercase text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+        {item.locked && item.tipo === 'respuesta' && (
+          <span className="border border-rule px-1.5 py-1 text-xs text-ink-muted">
             fijo
           </span>
         )}
@@ -197,10 +195,10 @@ function KanbanCard({ item }: { item: KanbanItem }) {
         <KanbanBadge label={etiqueta(item.estado)} tone={item.tipo === 'respuesta' ? 'success' : item.tipo === 'hallazgo' ? 'warning' : 'neutral'} />
         {item.riesgo && <KanbanBadge label={`Riesgo ${item.riesgo}`} tone={item.riesgo === 'alto' ? 'risk' : item.riesgo === 'medio' ? 'warning' : 'success'} />}
       </div>
-      <div className="font-mono text-[9px] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>{item.fecha}</div>
+      <div className="text-xs text-ink-muted">{item.fecha}</div>
       <div className="mt-2 flex flex-wrap gap-1">
         {item.relaciones.map(relation => (
-          <span key={relation} className="border border-rule/80 px-1.5 py-1 text-[10px] text-ink-muted">
+          <span key={relation} className="border border-rule/80 px-1.5 py-1 text-xs text-ink-muted">
             {relation}
           </span>
         ))}
@@ -219,8 +217,7 @@ function KanbanBadge({ label, tone }: { label: string; tone: 'neutral' | 'succes
 
   return (
     <span
-      className={`inline-flex items-center border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] ${toneClasses}`}
-      style={{ fontFamily: 'var(--font-mono)' }}
+      className={`inline-flex items-center border px-2 py-0.5  text-xs   ${toneClasses}`}
     >
       {label}
     </span>

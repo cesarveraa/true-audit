@@ -5,63 +5,32 @@ import { usePathname } from 'next/navigation';
 import AuditMark from './AuditMark';
 import UserModeControl from '@/components/auth/UserModeControl';
 
-interface SiteHeaderProps {
-  compact?: boolean;
-}
-
-export default function SiteHeader({ compact = false }: SiteHeaderProps) {
+export default function SiteHeader() {
+  const pathname = usePathname();
+  const expediente = pathname.match(/^\/casos\/([^/]+)/)?.[1];
   return (
-    <header className={`border-b border-rule bg-[#0C1118]/95 shadow-[0_12px_34px_rgba(0,0,0,0.24)] backdrop-blur ${compact ? 'py-3' : 'py-4 sm:py-5'}`}>
-      <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" className="group flex min-w-0 items-center gap-3">
-          <AuditMark compact={compact} className="transition-all group-hover:border-bone/70 group-hover:text-bone" />
-
-          <div className="min-w-0">
-            <div
-              className="truncate font-display font-medium leading-none tracking-normal text-ink"
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: compact ? '15px' : '18px',
-                letterSpacing: '0em',
-              }}
-            >
-              True Audit
-            </div>
-            {!compact && (
-              <div
-                className="mt-0.5 label-eyebrow"
-                style={{ fontFamily: 'var(--font-mono)' }}
-              >
-                TAAC / AUDITORÍA INVESTIGATIVA
-              </div>
-            )}
-          </div>
-        </Link>
-
-        <nav className="flex min-w-0 flex-wrap items-center justify-end gap-1">
-          <NavLink href="/casos">Expedientes</NavLink>
-          <NavLink href="/marcos">Marcos</NavLink>
+    <header className="no-print border-b border-rule bg-surface">
+      <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2 sm:px-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link href="/" className="flex shrink-0 items-center gap-2.5 font-display text-[17px] font-bold text-ink">
+            <AuditMark />
+            <span className={expediente ? 'max-sm:sr-only' : ''}>True Audit</span>
+          </Link>
+          {expediente && <span className="truncate border-l border-rule-strong pl-3 text-sm font-semibold tabular-nums text-ink-soft">Expediente {expediente}</span>}
+        </div>
+        <nav className="flex min-w-0 items-center gap-1" aria-label="Principal">
+          {([['/casos', 'Expedientes'], ['/marcos', 'Marcos']] as const).map(([href, texto]) => {
+            const activo = pathname.startsWith(href) && !expediente;
+            return (
+              <Link key={href} href={href} aria-current={activo ? 'page' : undefined}
+                className={`rounded-md px-2.5 py-1.5 text-sm font-medium hover:bg-paper ${activo ? 'bg-paper text-ink' : 'text-ink-soft'} ${expediente ? 'max-md:hidden' : ''}`}>
+                {texto}
+              </Link>
+            );
+          })}
           <UserModeControl />
         </nav>
       </div>
     </header>
-  );
-}
-
-function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
-  const pathname = usePathname();
-  const isActive = pathname.startsWith(href);
-  return (
-    <Link
-      href={href}
-      className={`border px-3 py-1.5 text-sm transition-colors hover:bg-paper-warm hover:text-ink
-        ${isActive
-          ? 'border-rule-strong bg-paper-warm text-ink'
-          : 'border-transparent text-ink-soft hover:border-rule'
-        }`}
-      style={{ fontFamily: 'var(--font-sans)' }}
-    >
-      {children}
-    </Link>
   );
 }

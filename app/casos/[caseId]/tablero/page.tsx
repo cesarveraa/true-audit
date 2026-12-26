@@ -1,16 +1,7 @@
-import { getCasoById } from '@/lib/mock-data';
-import TableroClient from '@/components/cases/TableroClient';
+import Modelador from '@/components/modelador/Modelador';
 
-interface TableroPageProps {
-  params: Promise<{ caseId: string }>;
-}
+export const metadata = { title: 'Modelo / True Audit' };
 
-export async function generateMetadata({ params }: TableroPageProps) {
-  const { caseId } = await params;
-  const caso = getCasoById(caseId);
-  return { title: caso ? `Tablero / ${caso.numero} / True Audit` : 'Tablero / True Audit' };
-}
-
-export default function TableroPage() {
-  return <TableroClient />;
+export default function Page() {
+  return <Modelador />;
 }

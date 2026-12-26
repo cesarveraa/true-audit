@@ -43,7 +43,7 @@ export default function FindingDetailClient({ caseId }: { caseId: string }) {
   // El hallazgo va en la dirección como ?id= para que también abran los que crea la persona.
   const findingId = useSearchParams().get('id') ?? '';
   const { caso, upsertRespuestaAuditado } = useCaseData();
-  const { canRegisterResponse, canReviewResponse, isReadOnlyDemo, usuario } = useAuth();
+  const { canRegisterResponse, canReviewResponse, soloLectura, usuario } = useAuth();
   const hallazgo = caso.hallazgos.find(h => h.id === findingId);
   const [draft, setDraft] = useState<ResponseDraft | null>(null);
 
@@ -61,14 +61,14 @@ export default function FindingDetailClient({ caseId }: { caseId: string }) {
   if (!hallazgo) {
     return (
       <div className="p-8">
-        <div className="audit-file-surface p-6 text-ink-muted">Hallazgo no encontrado en el expediente local.</div>
+        <div className="audit-file-surface p-6 text-ink-muted">Hallazgo no encontrado en este expediente.</div>
       </div>
     );
   }
 
-  const severidadColor = hallazgo.severidad === 'critico' ? '#C8412C'
-    : hallazgo.severidad === 'medio' ? '#B88A1C'
-    : '#5B7034';
+  const severidadColor = hallazgo.severidad === 'critico' ? '#B02A18'
+    : hallazgo.severidad === 'medio' ? '#7F5A00'
+    : '#34691F';
 
   const saveResponse = () => {
     if (!canRegisterResponse || !draft || !draft.argumento.trim()) return;
@@ -87,7 +87,7 @@ export default function FindingDetailClient({ caseId }: { caseId: string }) {
 
   return (
     <div className="max-w-6xl p-8">
-      <div className="mb-8 flex items-center gap-2 text-xs text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+      <div className="mb-8 flex items-center gap-2 text-xs text-ink-muted">
         <Link href={`/casos/${caseId}/hallazgos`} className="hover:text-ink transition-colors flex items-center gap-1">
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M7.5 2L3.5 6L7.5 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
           Hallazgos
@@ -99,18 +99,18 @@ export default function FindingDetailClient({ caseId }: { caseId: string }) {
       <div className="mb-8 border-l-4 pl-6" style={{ borderColor: severidadColor }}>
         <div className="mb-2 flex items-start justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-xs text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+            <span className="text-xs text-ink-muted">
               {hallazgo.numero}
             </span>
             <StatusPill status={hallazgo.severidad} />
             <StatusPill status={hallazgo.estadoRespuesta} />
             {support && <SupportBadge score={support.score} status={support.status} />}
           </div>
-          <div className="font-mono text-xs text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+          <div className="text-xs text-ink-muted">
             Emitido {hallazgo.fechaEmision}
           </div>
         </div>
-        <h1 className="font-display text-3xl font-bold leading-tight text-ink" style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}>
+        <h1 className="font-display text-2xl font-bold leading-tight text-ink">
           {hallazgo.titulo}
         </h1>
       </div>
@@ -125,12 +125,12 @@ export default function FindingDetailClient({ caseId }: { caseId: string }) {
       {support && (
         <div className="audit-file-surface mb-8 p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="label-eyebrow" style={{ fontFamily: 'var(--font-mono)' }}>
+            <div className="label-eyebrow">
               Semáforo de sustentación
             </div>
             <Link
               href={`/casos/${caseId}/hallazgos/defensa?id=${hallazgo.id}`}
-              className="border border-signal/45 bg-signal/10 px-3 py-1.5 text-xs text-signal transition-colors hover:border-signal hover:text-ink"
+              className="boton"
             >
               Abrir vista defensa
             </Link>
@@ -151,7 +151,7 @@ export default function FindingDetailClient({ caseId }: { caseId: string }) {
       )}
 
       <SectionRule label="Cadena de trazabilidad" number={1} />
-      <div className="mb-10 animate-fade-up opacity-0" style={{ animationFillMode: 'forwards', animationDelay: '100ms' }}>
+      <div className="mb-10">
         <FindingChain hallazgo={hallazgo} caso={caso} />
       </div>
 
@@ -171,13 +171,13 @@ export default function FindingDetailClient({ caseId }: { caseId: string }) {
           {respuestas.length > 0 ? respuestas.map(r => (
             <div key={r.id} className="audit-file-surface p-5">
               <div className="mb-2 flex flex-wrap items-center gap-2">
-                <span className="label-eyebrow text-signal" style={{ fontFamily: 'var(--font-mono)' }}>
+                <span className="label-eyebrow text-signal">
                   {r.id} / {r.fecha}
                 </span>
-                <span className="border border-rule px-2 py-0.5 label-eyebrow" style={{ fontFamily: 'var(--font-mono)' }}>
+                <span className="border border-rule px-2 py-0.5 label-eyebrow">
                   {etiqueta(r.postura)}
                 </span>
-                <span className="border border-rule px-2 py-0.5 label-eyebrow" style={{ fontFamily: 'var(--font-mono)' }}>
+                <span className="border border-rule px-2 py-0.5 label-eyebrow">
                   Auditor: {etiqueta(r.decisionAuditor)}
                 </span>
               </div>
@@ -185,20 +185,28 @@ export default function FindingDetailClient({ caseId }: { caseId: string }) {
               {r.evidenciaPresentada && (
                 <p className="mt-3 text-xs text-ink-muted"><span className="text-ink-soft">Evidencia banco:</span> {r.evidenciaPresentada}</p>
               )}
-              <p className="mt-3 border-t border-rule pt-3 text-xs leading-relaxed text-ink-muted">
-                <span className="text-ink-soft">Comentario auditor:</span> {r.comentarioAuditor}
-              </p>
+              <div className="mt-3 flex items-start justify-between gap-3 border-t border-rule pt-3">
+                <p className="text-xs leading-relaxed text-ink-muted">
+                  <span className="text-ink-soft">Comentario auditor:</span> {r.comentarioAuditor || 'Todavía sin revisar.'}
+                </p>
+                {canReviewResponse && (
+                  <button type="button" aria-label={`Revisar ${r.id}`} onClick={() => setDraft({ ...r, evidenciaPresentada: r.evidenciaPresentada ?? '' })}
+                    className="shrink-0 border border-rule px-3 py-1.5 text-xs text-ink-muted hover:border-signal hover:text-ink">
+                    Revisar
+                  </button>
+                )}
+              </div>
             </div>
           )) : (
-            <div className="border border-dashed border-rule bg-[#101721]/70 p-6 text-sm text-ink-muted">
+            <div className="border border-dashed border-rule bg-surface p-6 text-sm text-ink-muted">
               No hay respuesta del auditado registrada para este hallazgo.
             </div>
           )}
         </div>
 
         <div className="audit-file-surface p-5">
-          <div className="mb-4 border border-rule bg-[#0B0F15]/70 p-3 text-xs text-ink-muted">
-            Sesión: <span className="text-ink-soft">{usuario.nombre}</span>. {isReadOnlyDemo ? 'Modo solo lectura para exposición.' : 'Puede registrar o revisar respuestas según el rol activo.'}
+          <div className="mb-4 border border-rule bg-surface p-3 text-xs text-ink-muted">
+            Sesión: <span className="text-ink-soft">{usuario?.nombre}</span>. {soloLectura ?? (canReviewResponse ? 'Puedes registrar respuestas y decidir sobre ellas.' : 'Tu respuesta queda registrada y no se puede editar después.')}
           </div>
           {draft ? (
             <div className="space-y-4">
@@ -243,13 +251,13 @@ export default function FindingDetailClient({ caseId }: { caseId: string }) {
                 <button type="button" onClick={() => setDraft(null)} className="border border-rule px-4 py-2 text-sm text-ink-muted hover:text-ink">
                   Cancelar
                 </button>
-                <button type="button" onClick={saveResponse} disabled={!canRegisterResponse} className="border border-olive/55 bg-olive/15 px-4 py-2 text-sm font-semibold text-ink hover:border-olive disabled:cursor-not-allowed disabled:opacity-45">
+                <button type="button" onClick={saveResponse} disabled={!canRegisterResponse} className="boton boton-lleno">
                   Guardar respuesta
                 </button>
               </div>
             </div>
           ) : (
-            <button type="button" onClick={() => canRegisterResponse && setDraft(emptyResponse())} disabled={!canRegisterResponse} className="w-full border border-olive/55 bg-olive/15 px-4 py-3 text-sm font-semibold text-ink hover:border-olive disabled:cursor-not-allowed disabled:opacity-45">
+            <button type="button" onClick={() => canRegisterResponse && setDraft(emptyResponse())} disabled={!canRegisterResponse} className="boton boton-lleno w-full">
               Registrar respuesta del auditado
             </button>
           )}
@@ -258,7 +266,7 @@ export default function FindingDetailClient({ caseId }: { caseId: string }) {
 
       <div className="flex items-center justify-between border-t border-rule pt-6">
         {prevId ? <NavLink href={`/casos/${caseId}/hallazgos/ficha?id=${prevId}`} label="Hallazgo anterior" dir="prev" /> : <div />}
-        <Link href={`/casos/${caseId}/hallazgos`} className="text-xs text-ink-muted hover:text-ink transition-colors font-mono" style={{ fontFamily: 'var(--font-mono)' }}>
+        <Link href={`/casos/${caseId}/hallazgos`} className="text-xs text-ink-muted hover:text-ink transition-colors">
           Ver todos los hallazgos
         </Link>
         {nextId ? <NavLink href={`/casos/${caseId}/hallazgos/ficha?id=${nextId}`} label="Hallazgo siguiente" dir="next" /> : <div />}
@@ -270,8 +278,8 @@ export default function FindingDetailClient({ caseId }: { caseId: string }) {
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="audit-file-surface p-4">
-      <div className="mb-1 label-field" style={{ fontFamily: 'var(--font-mono)' }}>{label}</div>
-      <div className="font-mono text-sm text-ink" style={{ fontFamily: 'var(--font-mono)' }}>{value}</div>
+      <div className="mb-1 label-field">{label}</div>
+      <div className="text-sm text-ink">{value}</div>
     </div>
   );
 }
@@ -279,8 +287,7 @@ function Metric({ label, value }: { label: string; value: string }) {
 function SupportBadge({ score, status }: { score: number; status: FindingSupportStatus }) {
   return (
     <span
-      className={`border px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.08em] ${supportClasses[status]}`}
-      style={{ fontFamily: 'var(--font-mono)' }}
+      className={`border px-2 py-0.5  text-xs   ${supportClasses[status]}`}
     >
       {score}% {supportStatusLabel(status)}
     </span>
@@ -290,7 +297,7 @@ function SupportBadge({ score, status }: { score: number; status: FindingSupport
 function TextBlock({ title, text }: { title: string; text: string }) {
   return (
     <div className="audit-file-surface p-5">
-      <div className="mb-2 label-eyebrow text-signal" style={{ fontFamily: 'var(--font-mono)' }}>{title}</div>
+      <div className="mb-2 label-eyebrow text-signal">{title}</div>
       <p className="text-sm leading-relaxed text-ink-soft">{text}</p>
     </div>
   );
@@ -299,7 +306,7 @@ function TextBlock({ title, text }: { title: string; text: string }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <div className="mb-1 label-field" style={{ fontFamily: 'var(--font-mono)' }}>{label}</div>
+      <div className="mb-1 label-field">{label}</div>
       {children}
     </label>
   );

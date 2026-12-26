@@ -1,16 +1,7 @@
-import { getCasoById } from '@/lib/mock-data';
 import TimelineClient from '@/components/cases/TimelineClient';
 
-interface TimelinePageProps {
-  params: Promise<{ caseId: string }>;
-}
+export const metadata = { title: 'Línea de tiempo / True Audit' };
 
-export async function generateMetadata({ params }: TimelinePageProps) {
-  const { caseId } = await params;
-  const caso = getCasoById(caseId);
-  return { title: caso ? `Línea de tiempo / ${caso.numero} / True Audit` : 'Timeline / True Audit' };
-}
-
-export default function TimelinePage() {
+export default function Page() {
   return <TimelineClient />;
 }

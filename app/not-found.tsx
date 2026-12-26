@@ -9,14 +9,13 @@ export default function NotFound() {
         <div className="text-center max-w-md px-6">
           <div
             className="font-display font-black text-rule leading-none mb-8 select-none"
-            style={{ fontFamily: 'var(--font-display)', fontSize: '8rem', letterSpacing: '0em' }}
+            style={{ fontSize: '8rem' }}
           >
             404
           </div>
           <div className="h-px bg-rule mb-8" />
           <h1
             className="font-display text-2xl font-bold text-ink mb-3"
-            style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
           >
             Expediente no encontrado
           </h1>
@@ -27,7 +26,7 @@ export default function NotFound() {
             href="/"
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-ink text-paper text-sm hover:bg-ink-soft transition-colors"
           >
-            ← Volver al inicio
+            Volver al inicio
           </Link>
         </div>
       </main>

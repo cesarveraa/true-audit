@@ -1,27 +1,10 @@
-import Image from 'next/image';
-import logo from '@/public/logo.png';
-
-interface AuditMarkProps {
-  compact?: boolean;
-  className?: string;
-}
-
-export default function AuditMark({ compact = false, className = '' }: AuditMarkProps) {
-  const size = compact ? 44 : 52;
-
+/** La marca: un visto bueno apoyado sobre el doble subrayado con el que se cierra una suma revisada. */
+export default function AuditMark({ tam = 30 }: { tam?: number }) {
   return (
-    <span
-      className={`relative inline-flex shrink-0 items-center justify-center border border-signal/55 bg-[#0A0E14] overflow-hidden ${className}`}
-      style={{ width: size, height: size }}
-      aria-hidden="true"
-    >
-      <Image 
-        src={logo} 
-        alt="" 
-        width={size} 
-        height={size} 
-        className="object-cover scale-[1.55]"
-      />
-    </span>
+    <svg width={tam} height={tam} viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
+      <rect width="32" height="32" rx="3" fill="#00A6D6" />
+      <path d="M8 12.5l5.5 6L24.5 6" fill="none" stroke="#000" strokeWidth="3.6" />
+      <path d="M6 23h20M6 27h20" stroke="#000" strokeWidth="1.8" />
+    </svg>
   );
 }

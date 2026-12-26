@@ -1,3 +1,4 @@
+import { etiqueta } from '@/lib/etiquetas';
 import type {
   Caso,
   EstadoHallazgo,
@@ -125,7 +126,7 @@ export function toResponseKanbanItem(respuesta: RespuestaAuditado, caso: Caso): 
     id: `respuesta:${respuesta.id}`,
     refId: respuesta.id,
     tipo: 'respuesta',
-    titulo: hallazgo ? `${hallazgo.numero}: ${respuesta.postura}` : respuesta.postura,
+    titulo: hallazgo ? `${hallazgo.numero}: ${etiqueta(respuesta.postura)}` : etiqueta(respuesta.postura),
     estado: respuesta.decisionAuditor,
     fecha: respuesta.fecha,
     columnId: responseColumn(respuesta),

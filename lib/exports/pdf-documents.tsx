@@ -1,3 +1,5 @@
+import { nivelMatriz } from '@/lib/risk';
+import { NOTA_FORMATO } from './report-data';
 import { Document, Font, Page, StyleSheet, Text, View, pdf } from '@react-pdf/renderer';
 import { ultimoMovimiento } from '@/lib/fechas';
 import type { Caso, Hallazgo } from '@/lib/types';
@@ -26,8 +28,8 @@ const styles = StyleSheet.create({
     paddingRight: 42,
     paddingBottom: 38,
     paddingLeft: 42,
-    backgroundColor: '#F7F2E8',
-    color: '#1A1814',
+    backgroundColor: '#FFFFFF',
+    color: '#000000',
     fontFamily: 'Helvetica',
     fontSize: 9.6,
     lineHeight: 1.42,
@@ -42,14 +44,14 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 10,
-    color: '#5F584D',
+    color: '#000000',
     textAlign: 'center',
     marginBottom: 18,
     textTransform: 'uppercase',
   },
   caseNumber: {
     fontSize: 10,
-    color: '#B88A1C',
+    color: '#00698A',
     textAlign: 'center',
     marginBottom: 18,
     textTransform: 'uppercase',
@@ -60,18 +62,18 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: '#8E7D5A',
+    borderColor: '#000000',
     textAlign: 'center',
     textTransform: 'uppercase',
     fontSize: 9,
-    color: '#3D3830',
+    color: '#17212B',
   },
   sectionTitle: {
     marginTop: 14,
     marginBottom: 6,
     paddingBottom: 3,
     borderBottomWidth: 1,
-    borderBottomColor: '#8E7D5A',
+    borderBottomColor: '#000000',
     fontSize: 12,
     fontWeight: 700,
     textTransform: 'uppercase',
@@ -82,13 +84,13 @@ const styles = StyleSheet.create({
   },
   metaTable: {
     borderWidth: 1,
-    borderColor: '#766E61',
+    borderColor: '#4A5763',
     marginBottom: 12,
   },
   row: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: '#C9C0AE',
+    borderBottomColor: '#8896A3',
   },
   lastRow: {
     borderBottomWidth: 0,
@@ -96,7 +98,7 @@ const styles = StyleSheet.create({
   labelCell: {
     width: '32%',
     padding: 5,
-    backgroundColor: '#E6DDCB',
+    backgroundColor: '#EEF1F3',
     fontSize: 8.5,
     fontWeight: 700,
     textTransform: 'uppercase',
@@ -108,7 +110,7 @@ const styles = StyleSheet.create({
   findingBox: {
     marginTop: 9,
     borderLeftWidth: 3,
-    borderLeftColor: '#C8412C',
+    borderLeftColor: '#00A6D6',
     paddingLeft: 8,
     paddingBottom: 6,
   },
@@ -122,8 +124,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     padding: 4,
     borderWidth: 1,
-    borderColor: '#B88A1C',
-    backgroundColor: '#F1E7D1',
+    borderColor: '#00698A',
+    backgroundColor: '#F6F8F9',
     fontSize: 8.6,
     fontWeight: 700,
     textTransform: 'uppercase',
@@ -131,7 +133,7 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 8,
     fontWeight: 700,
-    color: '#6B6358',
+    color: '#4A5763',
     textTransform: 'uppercase',
     marginTop: 4,
   },
@@ -142,25 +144,25 @@ const styles = StyleSheet.create({
   signatureTable: {
     marginTop: 22,
     borderWidth: 1,
-    borderColor: '#766E61',
+    borderColor: '#4A5763',
   },
   signatureCell: {
     flex: 1,
     padding: 8,
     minHeight: 45,
     borderRightWidth: 1,
-    borderRightColor: '#C9C0AE',
+    borderRightColor: '#8896A3',
   },
   cardTable: {
     borderWidth: 1,
-    borderColor: '#5F584D',
+    borderColor: '#000000',
     marginTop: 12,
   },
   cardHeader: {
     flexDirection: 'row',
-    backgroundColor: '#D8D0BE',
+    backgroundColor: '#00A6D6',
     borderBottomWidth: 1,
-    borderBottomColor: '#5F584D',
+    borderBottomColor: '#000000',
   },
   cardHeaderCell: {
     width: '76%',
@@ -172,16 +174,16 @@ const styles = StyleSheet.create({
     width: '24%',
     padding: 6,
     borderLeftWidth: 1,
-    borderLeftColor: '#5F584D',
+    borderLeftColor: '#000000',
     textAlign: 'center',
     fontWeight: 700,
   },
   cardLabel: {
     width: '26%',
     padding: 6,
-    backgroundColor: '#E9E1D0',
+    backgroundColor: '#EEF1F3',
     borderRightWidth: 1,
-    borderRightColor: '#C9C0AE',
+    borderRightColor: '#8896A3',
     fontWeight: 700,
     textTransform: 'uppercase',
   },
@@ -191,9 +193,9 @@ const styles = StyleSheet.create({
   },
   cardSectionLabel: {
     padding: 5,
-    backgroundColor: '#D8D0BE',
+    backgroundColor: '#00A6D6',
     borderBottomWidth: 1,
-    borderBottomColor: '#5F584D',
+    borderBottomColor: '#000000',
     fontWeight: 700,
     textTransform: 'uppercase',
     textAlign: 'center',
@@ -204,18 +206,17 @@ const styles = StyleSheet.create({
     right: 42,
     bottom: 18,
     borderTopWidth: 1,
-    borderTopColor: '#C9C0AE',
+    borderTopColor: '#8896A3',
     paddingTop: 4,
-    color: '#766E61',
+    color: '#4A5763',
     fontSize: 7,
     textAlign: 'center',
   },
 });
 
 function monthYear(value?: string) {
-  if (!value) return 'Mayo 2026';
-  const date = new Date(`${value}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return value;
+  const date = value ? new Date(`${value}T00:00:00`) : new Date();
+  if (Number.isNaN(date.getTime())) return value ?? '';
   return `${spanishMonths[date.getMonth()]} ${date.getFullYear()}`;
 }
 
@@ -237,7 +238,7 @@ function riskScore(hallazgo: Hallazgo) {
 function Footer({ caso }: { caso: Caso }) {
   return (
     <Text style={styles.footer} fixed>
-      True Audit - Expediente {caso.numero} - {caso.banco}
+      True Audit - Expediente {caso.numero} - {caso.banco}{'\n'}{NOTA_FORMATO}
     </Text>
   );
 }
@@ -333,7 +334,7 @@ function FindingSummary({ hallazgo, index, caso }: { hallazgo: Hallazgo; index: 
       <FindingField label="Causa" value={hallazgo.causa} />
       <FindingField label="Efecto" value={hallazgo.efecto} />
       <FindingField label="Conclusión" value={hallazgo.conclusion} />
-      <Text style={styles.riskLine}>Nivel de Riesgo: Probabilidad {hallazgo.probabilidad}; Impacto {hallazgo.impacto}; Riesgo {riskScore(hallazgo)}; Nivel {hallazgo.nivelRiesgo}</Text>
+      <Text style={styles.riskLine}>Nivel de Riesgo: Probabilidad {hallazgo.probabilidad}; Impacto {hallazgo.impacto}; Riesgo {riskScore(hallazgo)}; Nivel {nivelMatriz(hallazgo.probabilidad, hallazgo.impacto)}</Text>
       <FindingField label="Recomendación" value={hallazgo.recomendacion} />
       <FindingField label="Evidencia documental" value={findingEvidenceText(caso, hallazgo)} />
       <FindingField label="Respuesta del auditado" value={findingResponseText(caso, hallazgo)} />
@@ -360,7 +361,7 @@ function FichasHallazgoPdf({ caso }: { caso: Caso }) {
           <Text style={styles.subtitle}>{caso.banco} - Expediente {caso.numero}</Text>
           <View style={styles.cardTable}>
             <View style={styles.cardHeader}>
-              <Text style={styles.cardHeaderCell}>{caso.banco} / {caso.auditores[0]?.rol ?? 'Equipo auditor'}</Text>
+              <Text style={styles.cardHeaderCell}>{caso.banco}</Text>
               <Text style={styles.cardCode}>R/PT: {hallazgo.numero.replace('H-', 'P')}</Text>
             </View>
             <View style={styles.cardHeader}>
@@ -381,7 +382,7 @@ function FichasHallazgoPdf({ caso }: { caso: Caso }) {
             <CardRow label="Sustentación" value={findingSupportText(caso, hallazgo)} />
             <View style={[styles.row, styles.lastRow]}>
               <Text style={styles.cardLabel}>Nivel del Riesgo</Text>
-              <Text style={styles.cardValue}>{hallazgo.nivelRiesgo.toUpperCase()} - Probabilidad {hallazgo.probabilidad}; Impacto {hallazgo.impacto}; Riesgo {riskScore(hallazgo)}</Text>
+              <Text style={styles.cardValue}>{nivelMatriz(hallazgo.probabilidad, hallazgo.impacto)} - Probabilidad {hallazgo.probabilidad}; Impacto {hallazgo.impacto}; Riesgo {riskScore(hallazgo)}</Text>
             </View>
           </View>
           <Footer caso={caso} />

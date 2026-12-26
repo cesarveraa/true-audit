@@ -18,14 +18,13 @@ const marcoColors: Record<Marco, { classes: string; dot: string }> = {
 export default function CriterioBadge({ codigo, marco, nombre, size = 'md', className = '' }: CriterioBadgeProps) {
   const colors = marcoColors[marco];
   const sizeClasses = size === 'sm'
-    ? 'text-[10px] px-1.5 py-0.5'
-    : 'text-[11px] px-2 py-1';
+    ? 'text-xs px-1.5 py-0.5'
+    : 'text-xs px-2 py-1';
 
   return (
     <span
       title={nombre}
-      className={`inline-flex items-center gap-1.5 border font-mono uppercase tracking-[0.08em] ${sizeClasses} ${colors.classes} ${className}`}
-      style={{ fontFamily: 'var(--font-mono)' }}
+      className={`inline-flex items-center gap-1.5 border    ${sizeClasses} ${colors.classes} ${className}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${colors.dot}`} />
       <span>{marco}</span>

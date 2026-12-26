@@ -26,7 +26,7 @@ const coverageClasses: Record<FrameworkCoverageStatus, string> = {
   cubierto: 'border-olive/50 bg-olive/10 text-olive',
   parcial: 'border-amber-signal/50 bg-amber-signal/10 text-amber-signal',
   debil: 'border-vermilion/45 bg-vermilion/10 text-vermilion',
-  'sin-cubrir': 'border-rule bg-[#0B0F15] text-ink-muted',
+  'sin-cubrir': 'border-rule bg-surface text-ink-muted',
 };
 
 const gapClasses: Record<TraceabilityGapSeverity, string> = {
@@ -63,15 +63,8 @@ export default function AseguramientoPage() {
   return (
     <div className="w-full max-w-none p-6 xl:p-8">
       <section className="audit-file-surface mb-6 p-6">
-        <div
-          className="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted"
-          style={{ fontFamily: 'var(--font-mono)' }}
-        >
-          Control de calidad / Expediente {caso.numero}
-        </div>
         <h1
-          className="font-display text-3xl font-bold text-ink"
-          style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
+          className="font-display text-2xl font-bold text-ink"
         >
           Aseguramiento del expediente
         </h1>
@@ -93,7 +86,7 @@ export default function AseguramientoPage() {
           <SectionHeader title="Semáforo de sustentación" detail="Completitud documental por hallazgo" />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-              <thead className="bg-[#0B0F15] text-[10px] uppercase tracking-[0.12em] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+              <thead className="bg-surface text-xs text-ink-muted">
                 <tr>
                   <th className="border-b border-rule px-4 py-2.5 font-medium">Hallazgo</th>
                   <th className="border-b border-rule px-4 py-2.5 font-medium">Sustento</th>
@@ -106,7 +99,7 @@ export default function AseguramientoPage() {
                   <tr key={hallazgo.id} className="border-b border-rule/50 last:border-b-0">
                     <td className="px-4 py-3">
                       <Link href={`/casos/${caso.id}/hallazgos/ficha?id=${hallazgo.id}`} className="group block">
-                        <span className="font-mono text-[10px] text-signal" style={{ fontFamily: 'var(--font-mono)' }}>{hallazgo.numero}</span>
+                        <span className="text-xs text-signal">{hallazgo.numero}</span>
                         <span className="ml-2 text-ink group-hover:text-signal">{hallazgo.titulo}</span>
                       </Link>
                     </td>
@@ -158,7 +151,7 @@ export default function AseguramientoPage() {
                   <div key={gap.id} className="px-5 py-3">
                     <div className="mb-1 flex flex-wrap items-center gap-2">
                       <StatusPill className={gapClasses[gap.severidad]} label={etiqueta(gap.severidad)} />
-                      <span className="font-mono text-[10px] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+                      <span className="text-xs text-ink-muted">
                         {gap.entidadId}
                       </span>
                     </div>
@@ -181,7 +174,7 @@ export default function AseguramientoPage() {
         <SectionHeader title="Mapa de cobertura COBIT / COSO / RGSI" detail="Evidencias, hallazgos, respuestas y riesgo máximo por criterio" />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[920px] border-collapse text-left text-sm">
-            <thead className="bg-[#0B0F15] text-[10px] uppercase tracking-[0.12em] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+            <thead className="bg-surface text-xs text-ink-muted">
               <tr>
                 <th className="border-b border-rule px-4 py-2.5 font-medium">Criterio</th>
                 <th className="border-b border-rule px-4 py-2.5 font-medium">Nombre</th>
@@ -196,14 +189,14 @@ export default function AseguramientoPage() {
               {analysis.coverage.items.map(item => (
                 <tr key={item.criterio.id} className="border-b border-rule/50 last:border-b-0">
                   <td className="whitespace-nowrap px-4 py-2.5">
-                    <span className="font-mono text-xs text-signal" style={{ fontFamily: 'var(--font-mono)' }}>
+                    <span className="text-xs text-signal">
                       {item.criterio.marco} {item.criterio.codigo}
                     </span>
                   </td>
                   <td className="px-4 py-2.5 text-xs text-ink-soft">{item.criterio.nombre}</td>
-                  <td className="px-4 py-2.5 text-center font-mono text-xs text-ink" style={{ fontFamily: 'var(--font-mono)' }}>{item.evidencias.length}</td>
-                  <td className="px-4 py-2.5 text-center font-mono text-xs text-ink" style={{ fontFamily: 'var(--font-mono)' }}>{item.hallazgos.length}</td>
-                  <td className="px-4 py-2.5 text-center font-mono text-xs text-ink" style={{ fontFamily: 'var(--font-mono)' }}>{item.respuestas.length}</td>
+                  <td className="px-4 py-2.5 text-center text-xs text-ink">{item.evidencias.length}</td>
+                  <td className="px-4 py-2.5 text-center text-xs text-ink">{item.hallazgos.length}</td>
+                  <td className="px-4 py-2.5 text-center text-xs text-ink">{item.respuestas.length}</td>
                   <td className="px-4 py-2.5 text-center text-xs text-ink-muted">{item.maxRisk ?? 'sin riesgo'}</td>
                   <td className="px-4 py-2.5 text-center">
                     <StatusPill className={coverageClasses[item.status]} label={coverageStatusLabel(item.status)} />
@@ -250,12 +243,12 @@ function Metric({
   const valueColor = tone === 'ok' ? 'text-olive' : tone === 'warning' ? 'text-amber-signal' : 'text-vermilion';
   const borderColor = tone === 'ok' ? 'border-olive/45' : tone === 'warning' ? 'border-amber-signal/45' : 'border-vermilion/45';
   return (
-    <div className={`border ${borderColor} bg-[#101721] p-4`}>
-      <div className={`font-display text-2xl font-bold ${valueColor}`} style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}>
+    <div className={`border ${borderColor} bg-surface p-4`}>
+      <div className={`font-display text-2xl font-bold ${valueColor}`}>
         {value}
       </div>
       <div className="mt-1 text-sm text-ink">{label}</div>
-      <div className="mt-1 font-mono text-[10px] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>{detail}</div>
+      <div className="mt-1 text-xs text-ink-muted">{detail}</div>
     </div>
   );
 }
@@ -263,31 +256,29 @@ function Metric({
 function SectionHeader({ title, detail }: { title: string; detail: string }) {
   return (
     <div className="border-b border-rule px-5 py-4">
-      <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
-        {detail}
-      </div>
-      <h2 className="mt-1 font-display text-lg font-semibold text-ink" style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}>
+      <h2 className="mt-1 font-display text-lg font-semibold text-ink">
         {title}
       </h2>
+      <p className="text-sm text-ink-muted">{detail}</p>
     </div>
   );
 }
 
 function SupportMeter({ score, status }: { score: number; status: FindingSupportStatus }) {
-  const color = status === 'defendible' ? '#78A85A' : status === 'parcial' ? '#D8A437' : '#F06A49';
+  const color = status === 'defendible' ? '#34691F' : status === 'parcial' ? '#7A5A10' : '#B02A18';
   return (
     <div className="flex min-w-28 items-center gap-2">
       <div className="h-1.5 flex-1 bg-rule-light">
         <div className="h-full" style={{ width: `${score}%`, background: color }} />
       </div>
-      <span className="font-mono text-[10px] text-ink" style={{ fontFamily: 'var(--font-mono)' }}>{score}%</span>
+      <span className="text-xs text-ink">{score}%</span>
     </div>
   );
 }
 
 function StatusPill({ label, className }: { label: string; className: string }) {
   return (
-    <span className={`inline-flex whitespace-nowrap border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] ${className}`} style={{ fontFamily: 'var(--font-mono)' }}>
+    <span className={`inline-flex whitespace-nowrap border px-2 py-0.5  text-xs   ${className}`}>
       {label}
     </span>
   );
@@ -297,11 +288,11 @@ function TopologyPanel({ title, empty, children }: { title: string; empty: strin
   const hasChildren = Children.count(children) > 0;
   return (
     <section className="audit-file-surface p-5">
-      <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+      <div className="mb-3 text-xs text-ink-muted">
         {title}
       </div>
       <div className="space-y-2">
-        {hasChildren ? children : <div className="border border-rule bg-[#0B0F15]/70 p-3 text-xs text-ink-muted">{empty}</div>}
+        {hasChildren ? children : <div className="border border-rule bg-surface p-3 text-xs text-ink-muted">{empty}</div>}
       </div>
     </section>
   );
@@ -311,8 +302,8 @@ function TopologyRow({ code, title, detail, reason }: { code: string; title: str
   return (
     <div className="border-l border-rule pl-3">
       <div className="flex items-center justify-between gap-3">
-        <span className="font-mono text-[10px] text-signal" style={{ fontFamily: 'var(--font-mono)' }}>{code}</span>
-        <span className="font-mono text-[9px] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>{detail}</span>
+        <span className="text-xs text-signal">{code}</span>
+        <span className="text-xs text-ink-muted">{detail}</span>
       </div>
       <div className="mt-0.5 line-clamp-1 text-sm text-ink-soft">{title}</div>
       <div className="mt-0.5 line-clamp-2 text-xs text-ink-muted">{reason}</div>

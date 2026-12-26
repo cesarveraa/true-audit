@@ -5,12 +5,12 @@ import {
   getCriteriosByMarco,
   getDominiosByMarco,
 } from '@/lib/frameworks';
-import { casosList } from '@/lib/mock-data';
+import { ES_DEMO } from '@/lib/cliente/modo';
+import { caso2026014 as caso } from '@/lib/mock-data';
 
 export const metadata = { title: 'Marcos normativos / True Audit' };
 
 export default function MarcosPage() {
-  const caso = casosList[0];
 
   const marcosData = marcosMeta.map(meta => {
     const criterios = getCriteriosByMarco(meta.id);
@@ -22,25 +22,18 @@ export default function MarcosPage() {
   });
 
   return (
-    <div className="audit-shell flex min-h-dvh flex-col bg-paper">
+    <div className="flex min-h-dvh flex-col bg-paper">
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
         <header className="mb-10 max-w-2xl">
-          <div
-            className="mb-2 label-eyebrow text-signal"
-            style={{ fontFamily: 'var(--font-mono)' }}
-          >
-            Biblioteca normativa
-          </div>
           <h1
-            className="font-display text-4xl font-bold text-ink sm:text-5xl"
-            style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
+            className="font-display text-2xl font-bold text-ink sm:text-5xl"
           >
             Marcos de referencia
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            Criterios COBIT 4.1, COSO 2013 y RGSI que sustentan los hallazgos del expediente. Cada dominio listado proviene del catálogo real del alcance, no de la estructura completa del estándar.
+            Criterios COBIT 4.1, COSO 2013 y RGSI para sustentar los hallazgos. Es una selección de cada estándar, no su estructura completa.
           </p>
         </header>
 
@@ -55,13 +48,12 @@ export default function MarcosPage() {
               <div className="flex items-baseline justify-between gap-3 px-5 pt-5">
                 <span
                   className="font-display text-3xl font-bold leading-none"
-                  style={{ fontFamily: 'var(--font-display)', color: meta.accent, letterSpacing: '0em' }}
+                  style={{ color: meta.accent }}
                 >
                   {meta.sigla}
                 </span>
                 <span
                   className="label-eyebrow"
-                  style={{ fontFamily: 'var(--font-mono)' }}
                 >
                   {meta.version}
                 </span>
@@ -74,7 +66,7 @@ export default function MarcosPage() {
               <div className="mt-4 flex divide-x divide-rule border-y border-rule">
                 <Stat value={criterios.length} label="Criterios" />
                 <Stat value={dominios.length} label={meta.id === 'RGSI' ? 'Secciones' : 'Dominios'} />
-                <Stat value={hallazgos} label="Hallazgos" />
+                {ES_DEMO && <Stat value={hallazgos} label="Hallazgos" />}
               </div>
 
               <ul className="flex-1 space-y-2.5 px-5 py-4">
@@ -83,8 +75,8 @@ export default function MarcosPage() {
                     .filter(c => c.codigo !== d.dominio)
                     .map(c => c.codigo);
                   const detalle = codigos.length
-                    ? codigos.join(' · ')
-                    : d.criterios.map(c => c.nombre).join(' · ');
+                    ? codigos.join(', ')
+                    : d.criterios.map(c => c.nombre).join(', ');
                   return (
                     <li key={d.dominio} className="flex gap-2.5">
                       <span
@@ -103,7 +95,6 @@ export default function MarcosPage() {
               <div className="flex items-center justify-between border-t border-rule px-5 py-3">
                 <span
                   className="label-eyebrow"
-                  style={{ fontFamily: 'var(--font-mono)' }}
                 >
                   Explorar criterios
                 </span>
@@ -128,11 +119,10 @@ function Stat({ value, label }: { value: number; label: string }) {
     <div className="flex-1 px-5 py-3 text-center">
       <div
         className="font-display text-xl font-bold text-ink"
-        style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
       >
         {value}
       </div>
-      <div className="mt-0.5 data-label" style={{ fontFamily: 'var(--font-mono)' }}>
+      <div className="mt-0.5 data-label">
         {label}
       </div>
     </div>

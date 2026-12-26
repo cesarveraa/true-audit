@@ -27,13 +27,12 @@ const config: Record<StatusType, { label: string; classes: string; dot: string }
 export default function StatusPill({ status, size = 'md', className = '' }: StatusPillProps) {
   const c = config[status] ?? config.pendiente;
   const sizeClasses = size === 'sm'
-    ? 'text-[10px] px-2 py-0.5 gap-1'
-    : 'text-[11px] px-2.5 py-1 gap-1.5';
+    ? 'text-xs px-2 py-0.5 gap-1'
+    : 'text-xs px-2.5 py-1 gap-1.5';
 
   return (
     <span
-      className={`inline-flex items-center border font-mono uppercase tracking-[0.1em] ${sizeClasses} ${c.classes} ${className}`}
-      style={{ fontFamily: 'var(--font-mono)' }}
+      className={`inline-flex items-center border    ${sizeClasses} ${c.classes} ${className}`}
     >
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${c.dot}`} />
       {c.label}

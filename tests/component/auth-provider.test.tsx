@@ -1,53 +1,54 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AuthProvider, { useAuth } from '@/components/auth/AuthProvider';
+import { ServidorDePrueba } from '../servidor-de-prueba';
 
-function RoleProbe() {
-  const { rol, setRol, canEditAuditWork, canRegisterResponse, isReadOnlyDemo } = useAuth();
+const abrir = () => renderHook(() => useAuth(), { wrapper: ({ children }: { children: ReactNode }) => <AuthProvider>{children}</AuthProvider> });
 
-  return (
-    <div>
-      <div>rol:{rol}</div>
-      <div>edita:{String(canEditAuditWork)}</div>
-      <div>responde:{String(canRegisterResponse)}</div>
-      <div>demo:{String(isReadOnlyDemo)}</div>
-      <button type="button" onClick={() => setRol('auditado')}>modo auditado</button>
-      <button type="button" onClick={() => setRol('demo')}>modo demo</button>
-    </div>
-  );
-}
+describe('sesión', () => {
+  let servidor: ServidorDePrueba;
+  beforeEach(async () => { servidor = await ServidorDePrueba.crear(); vi.stubGlobal('fetch', servidor.fetch); });
+  afterEach(() => vi.unstubAllGlobals());
 
-describe('AuthProvider', () => {
-  beforeEach(() => {
-    window.localStorage.clear();
+  it('empieza sin nadie, entra y sale', async () => {
+    const { result } = abrir();
+    await waitFor(() => expect(result.current.cargando).toBe(false));
+    expect(result.current.usuario).toBeNull();
+
+    await act(() => result.current.entrar('auditor@example.com', 'auditoria2026'));
+    expect(result.current.usuario?.nombre).toBe('Felipe Morales');
+    await act(() => result.current.salir());
+    expect(result.current.usuario).toBeNull();
+    expect(servidor.sesion).toBeUndefined();
   });
 
-  it('inicia como auditor para permitir la demo editable', () => {
-    render(
-      <AuthProvider>
-        <RoleProbe />
-      </AuthProvider>
-    );
-
-    expect(screen.getByText('rol:auditor')).toBeInTheDocument();
-    expect(screen.getByText('edita:true')).toBeInTheDocument();
-    expect(screen.getByText('responde:true')).toBeInTheDocument();
+  it('dice por qué no entró', async () => {
+    const { result } = abrir();
+    await waitFor(() => expect(result.current.cargando).toBe(false));
+    await expect(result.current.entrar('auditor@example.com', 'no es')).rejects.toThrow('El correo o la contraseña no coinciden.');
   });
 
-  it('cambia a auditado y demo con permisos diferenciados', () => {
-    render(
-      <AuthProvider>
-        <RoleProbe />
-      </AuthProvider>
-    );
+  it('los permisos salen del rol en el expediente, y cerrado nadie edita', async () => {
+    const { result } = abrir();
+    const miembro = { uid: 'u', correo: 'a@example.com', nombre: 'A', organizacion: '', rol: 'auditor_lider' as const, activo: true };
+    const permisos = () => [result.current.canEditAuditWork, result.current.canRegisterResponse, result.current.canManageMembers];
+    expect(permisos()).toEqual([false, false, false]);
+    act(() => result.current.setCaseMembership(miembro));
+    expect(permisos()).toEqual([true, true, true]);
+    act(() => result.current.setCaseMembership(miembro, true));
+    expect(permisos()).toEqual([false, false, true]);
+    act(() => result.current.setCaseMembership({ ...miembro, rol: 'auditado' }));
+    expect(permisos()).toEqual([false, true, false]);
+    await waitFor(() => expect(result.current.cargando).toBe(false));
+  });
 
-    fireEvent.click(screen.getByText('modo auditado'));
-    expect(screen.getByText('rol:auditado')).toBeInTheDocument();
-    expect(screen.getByText('edita:false')).toBeInTheDocument();
-    expect(screen.getByText('responde:true')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByText('modo demo'));
-    expect(screen.getByText('rol:demo')).toBeInTheDocument();
-    expect(screen.getByText('demo:true')).toBeInTheDocument();
+  it('avisa si el servidor no responde y deja reintentar', async () => {
+    servidor.caido = true;
+    const { result } = abrir();
+    await waitFor(() => expect(result.current.error).toBe('No hay conexión con el servidor.'));
+    servidor.caido = false;
+    act(() => result.current.reintentar());
+    await waitFor(() => expect(result.current.error).toBeNull());
   });
 });

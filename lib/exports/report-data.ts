@@ -1,6 +1,7 @@
 import { etiqueta } from '@/lib/etiquetas';
 import { getCriterioById } from '@/lib/frameworks';
 import { buildRelationReasoningLog, calculateFindingSupport, calculateFrameworkCoverage } from '@/lib/audit-analysis';
+import { nivelMatriz } from '@/lib/risk';
 import type { Caso, Hallazgo } from '@/lib/types';
 
 export function findingCriteriaText(hallazgo: Hallazgo): string {
@@ -29,10 +30,20 @@ export function findingResponseText(caso: Caso, hallazgo: Hallazgo): string {
   return responses || hallazgo.respuestaBanco || 'Sin respuesta registrada.';
 }
 
+/** Lo que dice la matriz original. Se conserva en cada archivo que use el formato. */
+export const NOTA_FORMATO = 'Documento de propiedad intelectual por Mgr. Ing. Lourdes Peredo Quiroga (se autoriza el uso solo para estudiantes de UCB)';
+
+export const hallazgosVigentes = (caso: Caso) => caso.hallazgos.filter(h => !h.descartado && h.estado !== 'descartado');
+
+const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+
 export function finalConclusion(caso: Caso): string {
-  const critical = caso.hallazgos.filter(hallazgo => hallazgo.severidad === 'critico').length;
-  const pending = caso.hallazgos.filter(hallazgo => hallazgo.estadoRespuesta === 'pendiente').length;
-  return `Con base en el relevamiento, revisión documental, pruebas y contraste normativo, el equipo auditor concluye que ${caso.banco} presenta ${critical} hallazgos críticos y ${pending} hallazgos pendientes de respuesta formal. La trazabilidad evidencia que las recomendaciones deben priorizar continuidad operativa, respaldo, contratos con terceros, gobierno TI y seguimiento de auditoría interna.`;
+  const vigentes = hallazgosVigentes(caso);
+  if (!vigentes.length) return `Con la revisión realizada, el equipo auditor no registró hallazgos vigentes en ${caso.banco}.`;
+  const altos = vigentes.filter(h => ['Alto', 'Extremo'].includes(nivelMatriz(h.probabilidad, h.impacto)));
+  const pendientes = vigentes.filter(h => h.estadoRespuesta === 'pendiente').length;
+  const prioridad = altos.length ? ` Conviene atender primero: ${altos.map(h => `${h.titulo.replace(/\.$/, '')} (${h.numero})`).join('; ')}.` : '';
+  return `Con base en la revisión documental, las pruebas y el contraste con los criterios aplicados, el equipo auditor concluye que ${caso.banco} presenta ${cuantos(vigentes.length, 'hallazgo vigente', 'hallazgos vigentes')}, ${altos.length} de riesgo alto o extremo y ${pendientes} sin respuesta formal.${prioridad}`;
 }
 
 export function findingSupportText(caso: Caso, hallazgo: Hallazgo): string {

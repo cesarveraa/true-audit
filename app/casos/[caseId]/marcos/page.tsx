@@ -18,7 +18,7 @@ const coverageClasses: Record<FrameworkCoverageStatus, string> = {
   cubierto: 'border-olive/50 bg-olive/10 text-olive',
   parcial: 'border-amber-signal/50 bg-amber-signal/10 text-amber-signal',
   debil: 'border-vermilion/45 bg-vermilion/10 text-vermilion',
-  'sin-cubrir': 'border-rule bg-[#0B0F15] text-ink-muted',
+  'sin-cubrir': 'border-rule bg-surface text-ink-muted',
 };
 
 const coverageBarColor: Record<FrameworkCoverageStatus, string> = {
@@ -35,15 +35,8 @@ export default function MarcosCasoPage() {
   return (
     <div className="w-full max-w-none p-6 xl:p-8">
       <header className="mb-6">
-        <div
-          className="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted"
-          style={{ fontFamily: 'var(--font-mono)' }}
-        >
-          Biblioteca normativa / Expediente {caso.numero}
-        </div>
         <h1
-          className="font-display text-3xl font-bold text-ink"
-          style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}
+          className="font-display text-2xl font-bold text-ink"
         >
           Marcos normativos del caso
         </h1>
@@ -72,22 +65,22 @@ export default function MarcosCasoPage() {
                 <div className="flex items-baseline gap-3">
                   <span
                     className="font-display text-xl font-bold"
-                    style={{ fontFamily: 'var(--font-display)', color: meta.accent, letterSpacing: '0em' }}
+                    style={{ color: meta.accent }}
                   >
                     {meta.id}
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+                  <span className="text-xs text-ink-muted">
                     {meta.version}
                   </span>
                 </div>
                 <div className="flex items-center gap-4">
                   <CoverageBar items={items} accent={meta.accent} />
                   <div className="text-right">
-                    <div className="font-mono text-sm text-ink" style={{ fontFamily: 'var(--font-mono)' }}>
+                    <div className="text-sm text-ink">
                       {cubiertos}/{items.length}
                     </div>
-                    <div className="text-[10px] text-ink-muted">
-                      cubiertos{atencion > 0 ? ` · ${atencion} en riesgo` : ''}
+                    <div className="text-xs text-ink-muted">
+                      cubiertos{atencion > 0 ? `, ${atencion} en riesgo` : ''}
                     </div>
                   </div>
                 </div>
@@ -96,7 +89,7 @@ export default function MarcosCasoPage() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[720px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="bg-[#0B0F15] text-[10px] uppercase tracking-[0.12em] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>
+                    <tr className="bg-surface text-xs text-ink-muted">
                       <th className="px-4 py-2.5 font-medium">Código</th>
                       <th className="px-4 py-2.5 font-medium">Criterio</th>
                       <th className="px-4 py-2.5 text-center font-medium">Vínculos</th>
@@ -110,10 +103,10 @@ export default function MarcosCasoPage() {
                       <Fragment key={grupo.dominio}>
                         <tr>
                           <td colSpan={6} className="border-y border-rule bg-paper-warm/40 px-4 py-1.5">
-                            <span className="font-mono text-[10px] uppercase tracking-[0.12em]" style={{ fontFamily: 'var(--font-mono)', color: meta.accent }}>
+                            <span className="text-xs" style={{ color: meta.accent }}>
                               {grupo.dominio}
                             </span>
-                            <span className="ml-2 text-[10px] text-ink-muted">
+                            <span className="ml-2 text-xs text-ink-muted">
                               {grupo.items.length} {grupo.items.length === 1 ? 'criterio' : 'criterios'}
                             </span>
                           </td>
@@ -133,12 +126,12 @@ export default function MarcosCasoPage() {
                               {item.maxRisk ?? '—'}
                             </td>
                             <td className="px-4 py-3 text-center">
-                              <span className="font-mono text-xs text-ink" style={{ fontFamily: 'var(--font-mono)' }}>
+                              <span className="text-xs text-ink">
                                 {item.hallazgos.length > 0 ? `${item.avgSupportScore}%` : '—'}
                               </span>
                             </td>
                             <td className="px-4 py-3 text-center">
-                              <span className={`inline-flex whitespace-nowrap border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] ${coverageClasses[item.status]}`} style={{ fontFamily: 'var(--font-mono)' }}>
+                              <span className={`inline-flex whitespace-nowrap border px-2 py-0.5  text-xs   ${coverageClasses[item.status]}`}>
                                 {coverageStatusLabel(item.status)}
                               </span>
                             </td>
@@ -194,10 +187,10 @@ function CoverageBar({ items, accent }: { items: CoverageItem[]; accent: string 
 function LinkCounts({ e, h, r }: { e: number; h: number; r: number }) {
   const parts: Array<[string, number]> = [['E', e], ['H', h], ['R', r]];
   return (
-    <span className="inline-flex items-center gap-2 font-mono text-xs" style={{ fontFamily: 'var(--font-mono)' }}>
+    <span className="inline-flex items-center gap-2 text-xs">
       {parts.map(([label, value]) => (
         <span key={label} className={value > 0 ? 'text-ink' : 'text-ink-muted/50'}>
-          <span className="text-[9px] text-ink-muted">{label}</span>
+          <span className="text-xs text-ink-muted">{label}</span>
           {value}
         </span>
       ))}
@@ -220,14 +213,14 @@ function Metric({
   const borderColor = tone === 'ok' ? 'border-olive/40' : tone === 'warning' ? 'border-amber-signal/40' : 'border-vermilion/40';
 
   return (
-    <div className={`min-w-[150px] flex-1 border ${borderColor} bg-[#101721] px-4 py-3`}>
+    <div className={`min-w-[150px] flex-1 border ${borderColor} bg-surface px-4 py-3`}>
       <div className="flex items-baseline gap-2">
-        <span className={`font-display text-2xl font-bold ${valueColor}`} style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}>
+        <span className={`font-display text-2xl font-bold ${valueColor}`}>
           {value}
         </span>
         <span className="text-sm text-ink">{label}</span>
       </div>
-      <div className="mt-0.5 font-mono text-[10px] text-ink-muted" style={{ fontFamily: 'var(--font-mono)' }}>{detail}</div>
+      <div className="mt-0.5 text-xs text-ink-muted">{detail}</div>
     </div>
   );
 }

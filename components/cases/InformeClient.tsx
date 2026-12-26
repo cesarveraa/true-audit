@@ -1,42 +1,30 @@
 'use client';
 
 import { useCaseData } from '@/components/data/CaseDataProvider';
+import { useDocumentos } from '@/components/data/useDocumentos';
 import ReportSheet from '@/components/print/ReportSheet';
-import PrintButton from '@/components/print/PrintButton';
-import ExportFindingsButton from '@/components/data/ExportFindingsButton';
+import { DOCUMENTOS } from '@/lib/cliente/documentos';
 
 export default function InformeClient() {
   const { caso: expediente } = useCaseData();
   // Lo descartado queda en el expediente, pero no va al informe.
   const caso = { ...expediente, hallazgos: expediente.hallazgos.filter(h => !h.descartado) };
+  const { generando, error, generar } = useDocumentos(caso);
 
   return (
-    <div className="min-h-full bg-[#0B0F15] p-4 sm:p-8">
-      <div className="mx-auto mb-8 flex max-w-5xl flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="mb-2 label-eyebrow" style={{ fontFamily: 'var(--font-mono)' }}>
-            Informe de auditoría / Expediente {caso.numero}
-          </div>
-          <h1 className="font-display text-3xl font-bold text-ink" style={{ fontFamily: 'var(--font-display)', letterSpacing: '0em' }}>
-            Informe final
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-ink-soft">
-            Documento formal del expediente. Contiene hallazgos, criterios, evidencias y conclusiones para entrega.
-          </p>
+    <div className="mx-auto max-w-5xl p-4 sm:p-8 print:max-w-none print:p-0">
+      <div className="no-print mb-6">
+        <h1 className="font-display text-2xl font-bold">Informe final</h1>
+        <p className="mt-1 max-w-2xl text-sm text-ink-soft">Se arma con lo que hay en el expediente. Los archivos salen siempre con la versión actual.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {DOCUMENTOS.map(d => (
+            <button key={d.id} type="button" className="boton" disabled={generando !== null} onClick={() => void generar(d)}>{generando === d.id ? 'Generando…' : d.boton}</button>
+          ))}
+          <button type="button" className="boton" onClick={() => window.print()}>Imprimir / Guardar PDF</button>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <ExportFindingsButton caso={caso} />
-          <PrintButton />
-        </div>
+        {error && <p role="alert" className="mt-3 text-sm text-vermilion">{error}</p>}
       </div>
-
-      <div className="mx-auto max-w-5xl">
-        <ReportSheet caso={caso} />
-      </div>
-
-      <div className="mx-auto mt-6 max-w-5xl border border-rule bg-surface p-4 text-xs text-ink-soft">
-        Ctrl+P para imprimir. Los exportes PDF y Excel usan el expediente editable actual del navegador.
-      </div>
+      <ReportSheet caso={caso} />
     </div>
   );
 }

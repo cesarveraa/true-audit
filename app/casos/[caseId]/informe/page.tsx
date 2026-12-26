@@ -1,16 +1,7 @@
-import { getCasoById } from '@/lib/mock-data';
 import InformeClient from '@/components/cases/InformeClient';
 
-interface InformePageProps {
-  params: Promise<{ caseId: string }>;
-}
+export const metadata = { title: 'Informe / True Audit' };
 
-export async function generateMetadata({ params }: InformePageProps) {
-  const { caseId } = await params;
-  const caso = getCasoById(caseId);
-  return { title: caso ? `Informe / ${caso.numero} / True Audit` : 'Informe / True Audit' };
-}
-
-export default function InformePage() {
+export default function Page() {
   return <InformeClient />;
 }
