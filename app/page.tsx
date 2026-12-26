@@ -81,7 +81,7 @@ export default function Home() {
         </section>
       </main>
       <footer className={`${FRANJA} flex flex-wrap justify-between gap-x-8 gap-y-2 py-8 text-sm text-ink-soft`}>
-        <p>Hecho por Cesar Vera y Christian Mendoza.</p>
+        <p>Hecho por Cesar Vera, Christian Mendoza y Jhulianna Tarqui.</p>
         <a href="https://github.com/cesarveraa/true-audit" className="font-semibold text-signal underline">Código en GitHub</a>
       </footer>
     </div>

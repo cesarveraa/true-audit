@@ -91,7 +91,7 @@ Son de su propiedad intelectual y su uso está autorizado solo para estudiantes 
 
 ## Historia
 
-True Audit nació en mayo de 2026 en la materia de Auditoría de Sistemas de la Ing. Peredo, hecho entre dos. Yo trabajé en los reportes en PDF y Excel, la conexión con Firebase, las pruebas, los criterios de COBIT y RGSI y parte del diseño. La [versión original](https://github.com/ChristianMendozaa/true-audit) está en la cuenta de Christian.
+True Audit nació en mayo de 2026 en la materia de Auditoría de Sistemas de la Ing. Peredo, hecho en equipo. Yo trabajé en los reportes en PDF y Excel, la conexión con Firebase, las pruebas, los criterios de COBIT y RGSI y parte del diseño. La [versión original](https://github.com/ChristianMendozaa/true-audit) está en la cuenta de Christian.
 
 En esta versión se agregó el modelador, la matriz editable, los documentos en Word, un servidor propio con PostgreSQL, el guardado de archivos con su huella, la edición entre varias personas, la demo sin instalar nada, la vista para celular y pruebas de recorridos completos.
 
@@ -112,6 +112,7 @@ El banco, las personas y los documentos del caso son inventados.
 
 - Cesar Vera
 - Christian Mendoza
+- Jhulianna Tarqui
 
 ## Contacto
 
